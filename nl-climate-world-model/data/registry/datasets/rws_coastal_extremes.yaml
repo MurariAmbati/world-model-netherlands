@@ -1,0 +1,43 @@
+# RWS Coastal Extreme Water Level Statistics
+name: rws_coastal_extremes
+description: RWS coastal extreme water level return period statistics
+version: "2024.1"
+
+source:
+  provider: Rijkswaterstaat
+  url: https://waterinfo.rws.nl/
+  documentation: https://www.helpdeskwater.nl/
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Rijkswaterstaat"
+
+spatial:
+  coverage: Dutch coast
+  crs: EPSG:28992
+  resolution: station
+
+temporal:
+  coverage: [1900, 2024]
+  resolution: return_period
+
+variables:
+  return_level_10yr:
+    description: 10-year return period water level
+    units: m NAP
+  return_level_100yr:
+    description: 100-year return period water level
+    units: m NAP
+  return_level_1000yr:
+    description: 1000-year return period water level
+    units: m NAP
+  return_level_10000yr:
+    description: 10000-year return period water level
+    units: m NAP
+
+tags:
+  - coastal
+  - extreme
+  - water-level
+  - RWS

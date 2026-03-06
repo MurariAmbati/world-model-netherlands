@@ -1,0 +1,191 @@
+# Canonical Variable Dictionary
+# Defines units, standard names, and conversions for all input variables
+
+# ============================================================================
+# TEMPERATURE VARIABLES
+# ============================================================================
+
+t2m:
+  standard_name: "air_temperature"
+  long_name: "2 metre air temperature"
+  units: "K"
+  canonical_units: "degC"
+  description: "Temperature of air at 2m above the surface"
+  convert: "K_to_degC"
+  valid_range: [200, 330]
+
+t_max:
+  standard_name: "air_temperature"
+  long_name: "Maximum air temperature"
+  units: "K"
+  canonical_units: "degC"
+  convert: "K_to_degC"
+  valid_range: [200, 340]
+
+t_min:
+  standard_name: "air_temperature"
+  long_name: "Minimum air temperature"
+  units: "K"
+  canonical_units: "degC"
+  convert: "K_to_degC"
+  valid_range: [200, 320]
+
+sst:
+  standard_name: "sea_surface_temperature"
+  long_name: "Sea surface temperature"
+  units: "K"
+  canonical_units: "degC"
+  convert: "K_to_degC"
+
+# ============================================================================
+# PRECIPITATION VARIABLES
+# ============================================================================
+
+tp:
+  standard_name: "precipitation_amount"
+  long_name: "Total precipitation"
+  units: "m"
+  canonical_units: "mm"
+  description: "Accumulated liquid and frozen water"
+  convert: "m_to_mm"
+  valid_range: [0, 1]
+
+precip_rate:
+  standard_name: "precipitation_flux"
+  long_name: "Precipitation rate"
+  units: "kg m-2 s-1"
+  canonical_units: "mm hr-1"
+  description: "Precipitation rate"
+
+# ============================================================================
+# WIND VARIABLES
+# ============================================================================
+
+u10:
+  standard_name: "eastward_wind"
+  long_name: "10 metre U wind component"
+  units: "m s-1"
+  canonical_units: "m s-1"
+  description: "Eastward component of wind at 10m"
+
+v10:
+  standard_name: "northward_wind"
+  long_name: "10 metre V wind component"
+  units: "m s-1"
+  canonical_units: "m s-1"
+  description: "Northward component of wind at 10m"
+
+wind_speed:
+  standard_name: "wind_speed"
+  long_name: "Wind speed"
+  units: "m s-1"
+  canonical_units: "m s-1"
+  derived_from: ["u10", "v10"]
+  formula: "sqrt(u10^2 + v10^2)"
+
+# ============================================================================
+# PRESSURE AND RADIATION
+# ============================================================================
+
+sp:
+  standard_name: "surface_air_pressure"
+  long_name: "Surface pressure"
+  units: "Pa"
+  canonical_units: "hPa"
+  convert: "Pa_to_hPa"
+
+ssrd:
+  standard_name: "surface_downwelling_shortwave_flux"
+  long_name: "Surface solar radiation downwards"
+  units: "J m-2"
+  canonical_units: "W m-2"
+  description: "Accumulated solar radiation"
+
+# ============================================================================
+# AIR QUALITY
+# ============================================================================
+
+pm25:
+  standard_name: "mass_concentration_of_pm2p5_ambient_aerosol"
+  long_name: "PM2.5 mass concentration"
+  units: "ug m-3"
+  canonical_units: "ug m-3"
+  description: "Fine particulate matter (< 2.5 μm)"
+  valid_range: [0, 500]
+
+pm10:
+  standard_name: "mass_concentration_of_pm10_ambient_aerosol"
+  long_name: "PM10 mass concentration"
+  units: "ug m-3"
+  canonical_units: "ug m-3"
+  valid_range: [0, 1000]
+
+no2:
+  standard_name: "mass_concentration_of_nitrogen_dioxide"
+  long_name: "Nitrogen dioxide concentration"
+  units: "ug m-3"
+  canonical_units: "ug m-3"
+  valid_range: [0, 500]
+
+o3:
+  standard_name: "mass_concentration_of_ozone"
+  long_name: "Ozone concentration"
+  units: "ug m-3"
+  canonical_units: "ug m-3"
+  valid_range: [0, 300]
+
+# ============================================================================
+# WATER VARIABLES
+# ============================================================================
+
+water_level:
+  standard_name: "water_surface_height"
+  long_name: "Water level"
+  units: "m"
+  canonical_units: "cm"
+  reference: "NAP"
+  convert: "m_to_cm"
+
+discharge:
+  standard_name: "water_volume_transport"
+  long_name: "River discharge"
+  units: "m3 s-1"
+  canonical_units: "m3 s-1"
+
+groundwater_level:
+  standard_name: "groundwater_level"
+  long_name: "Groundwater level below surface"
+  units: "m"
+  canonical_units: "m"
+  sign_convention: "positive_down"
+
+# ============================================================================
+# ELEVATION
+# ============================================================================
+
+elevation:
+  standard_name: "surface_altitude"
+  long_name: "Surface elevation"
+  units: "m"
+  canonical_units: "m"
+  reference: "NAP"
+
+# ============================================================================
+# UNIT CONVERSIONS
+# ============================================================================
+
+conversions:
+  K_to_degC:
+    formula: "value - 273.15"
+    
+  m_to_mm:
+    formula: "value * 1000"
+    
+  m_to_cm:
+    formula: "value * 100"
+    
+  Pa_to_hPa:
+    formula: "value / 100"
+    
+  J_to_W:
+    formula: "value / 3600"  # for hourly accumulations

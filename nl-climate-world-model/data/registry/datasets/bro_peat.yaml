@@ -1,0 +1,43 @@
+# BRO/DINOloket Peat Datasets
+name: bro_peat
+description: BRO and DINOloket peat and subsurface datasets
+version: "2024.1"
+
+source:
+  provider: TNO / BRO
+  url: https://www.dinoloket.nl/
+  bro: https://basisregistratieondergrond.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "TNO, BRO"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: borehole/100m
+
+temporal:
+  coverage: geological
+  resolution: static
+
+variables:
+  peat_thickness:
+    description: Thickness of peat layer
+    units: m
+  peat_type:
+    description: Type of peat
+    units: category
+  organic_matter:
+    description: Organic matter content
+    units: percent
+  subsidence_potential:
+    description: Subsidence potential
+    units: category
+
+tags:
+  - peat
+  - subsurface
+  - BRO
+  - geology

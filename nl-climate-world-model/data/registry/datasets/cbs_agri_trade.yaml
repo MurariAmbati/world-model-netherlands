@@ -1,0 +1,58 @@
+# CBS Agri-Trade Statistics
+name: cbs_agri_trade
+description: CBS agricultural and food export/import statistics
+version: "2024"
+
+source:
+  provider: CBS / Wageningen Economic Research
+  url: https://opendata.cbs.nl/statline/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/trading partner
+
+temporal:
+  coverage: [1995, 2023]
+  resolution: yearly/monthly
+
+variables:
+  total_exports:
+    description: Total agricultural exports
+    units: billion EUR
+  total_imports:
+    description: Total agricultural imports
+    units: billion EUR
+  re_exports:
+    description: Re-export value
+    units: billion EUR
+  trade_balance:
+    description: Agricultural trade balance
+    units: billion EUR
+
+product_categories:
+  - vegetables
+  - flowers_plants
+  - dairy
+  - meat
+  - beverages
+  - prepared_food
+  - cocoa_products
+  - cereals
+
+top_partners:
+  - Germany
+  - Belgium
+  - United Kingdom
+  - France
+  - Italy
+
+tags:
+  - trade
+  - agriculture
+  - exports
+  - CBS

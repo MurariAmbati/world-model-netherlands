@@ -1,0 +1,47 @@
+# KiM Mobility Figures
+name: kim_mobility
+description: KiM Mobility Facts and Figures (Mobiliteitsbeeld)
+version: "2023"
+
+source:
+  provider: KiM - Kennisinstituut voor Mobiliteitsbeleid
+  url: https://www.kimnet.nl/mobiliteitsbeeld
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "KiM"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/regional
+
+temporal:
+  coverage: [2000, 2023]
+  resolution: yearly
+
+variables:
+  passenger_km:
+    description: Total passenger kilometers
+    units: billion km
+  vehicle_km:
+    description: Vehicle kilometers on road
+    units: billion km
+  modal_split:
+    description: Modal split by mode
+    units: percent
+  congestion_hours:
+    description: Total congestion hours
+    units: million hours
+  ev_share:
+    description: Electric vehicle share in new sales
+    units: percent
+  cycling_share:
+    description: Cycling modal share
+    units: percent
+
+tags:
+  - mobility
+  - transport
+  - KiM
+  - statistics

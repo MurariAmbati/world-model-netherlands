@@ -1,0 +1,42 @@
+# ERA5 Daily Statistics / Climatology
+name: era5_daily_stats
+description: ERA5 daily statistics and climatology product
+version: "2024.1"
+
+source:
+  provider: ECMWF / Copernicus CDS
+  url: https://cds.climate.copernicus.eu/datasets/derived-era5-single-levels-daily-statistics
+  doi: "10.24381/cds.a]"
+
+license:
+  id: copernicus_cds
+  attribution: "Copernicus Climate Change Service"
+
+spatial:
+  coverage: global
+  crs: EPSG:4326
+  resolution: 0.25deg
+
+temporal:
+  coverage: [1940, 2024]
+  resolution: daily
+
+variables:
+  t2m_daily_mean:
+    long_name: Daily mean 2m temperature
+    units: K
+  t2m_daily_max:
+    long_name: Daily maximum 2m temperature
+    units: K
+  t2m_daily_min:
+    long_name: Daily minimum 2m temperature
+    units: K
+  tp_daily_sum:
+    long_name: Daily total precipitation
+    units: m
+
+tags:
+  - climate
+  - daily
+  - ERA5
+  - statistics

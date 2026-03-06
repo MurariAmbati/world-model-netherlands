@@ -1,0 +1,47 @@
+# NPE - Nationaal Plan Energiesysteem 2050
+name: npe_2050
+description: National Energy System Plan 2050 data
+version: "2024"
+
+source:
+  provider: Ministry of EZK
+  url: https://www.rijksoverheid.nl/documenten/rapporten/2024/06/28/nationaal-plan-energiesysteem
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Ministry of Economic Affairs and Climate Policy"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/regional
+
+temporal:
+  coverage: [2030, 2050]
+  resolution: decade
+
+variables:
+  electricity_demand_2050:
+    description: Projected electricity demand
+    units: TWh
+  hydrogen_demand_2050:
+    description: Projected hydrogen demand
+    units: TWh
+  offshore_wind_2050:
+    description: Offshore wind capacity
+    units: GW
+  solar_2050:
+    description: Solar PV capacity
+    units: GW
+  nuclear_2050:
+    description: Nuclear capacity
+    units: GW
+  electrification_rate:
+    description: Electrification of energy demand
+    units: percent
+
+tags:
+  - energy
+  - 2050
+  - planning
+  - NPE

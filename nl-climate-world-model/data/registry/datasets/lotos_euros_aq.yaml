@@ -1,0 +1,41 @@
+# LOTOS-EUROS NL Daily Air Quality
+name: lotos_euros_aq
+description: LOTOS-EUROS Netherlands daily air quality model outputs
+version: "2024.1"
+
+source:
+  provider: KNMI / RIVM
+  url: https://dataplatform.knmi.nl/dataset/le-aq-nl-daily
+  doi: null
+
+license:
+  id: knmi_open
+  attribution: "KNMI, RIVM"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 1km
+
+temporal:
+  coverage: [2015, 2025]
+  resolution: daily
+
+variables:
+  no2:
+    long_name: Nitrogen dioxide concentration
+    units: ug/m3
+  pm10:
+    long_name: PM10 concentration
+    units: ug/m3
+  pm25:
+    long_name: PM2.5 concentration
+    units: ug/m3
+  o3:
+    long_name: Ozone concentration
+    units: ug/m3
+
+tags:
+  - air-quality
+  - LOTOS-EUROS
+  - model

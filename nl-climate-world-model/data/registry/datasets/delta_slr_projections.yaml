@@ -1,0 +1,52 @@
+# KNMI / Delta Programme Sea Level Rise Projections
+name: delta_slr_projections
+description: KNMI and Delta Programme sea level rise projection tables for the Netherlands
+version: "2024.1"
+
+source:
+  provider: KNMI / Delta Programme
+  url: https://www.deltaprogramma.nl/
+  knmi_report: https://www.knmi.nl/kennis-en-datacentrum/achtergrond/zeespiegelstijging
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "KNMI, Delta Programme"
+
+spatial:
+  coverage: Dutch coast
+  resolution: national
+
+temporal:
+  coverage: [2024, 2300]
+  horizons: [2050, 2100, 2150, 2200, 2300]
+
+scenarios:
+  - name: low
+    description: Low emission scenario
+  - name: mid
+    description: Medium scenario
+  - name: high
+    description: High emission scenario
+  - name: high_plus
+    description: High+ with ice sheet instability
+
+variables:
+  slr_central:
+    description: Central estimate sea level rise
+    units: m
+  slr_low:
+    description: Low bound (5th percentile)
+    units: m
+  slr_high:
+    description: High bound (95th percentile)
+    units: m
+  subsidence:
+    description: Land subsidence component
+    units: m
+
+tags:
+  - sea-level
+  - projections
+  - Delta-Programme
+  - KNMI

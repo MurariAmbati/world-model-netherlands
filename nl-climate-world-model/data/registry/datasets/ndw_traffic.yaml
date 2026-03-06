@@ -1,0 +1,100 @@
+# NDW - National Data Warehouse Traffic
+# Dutch traffic and mobility data
+
+name: ndw_traffic
+description: Traffic flow, speed, and mobility data from Dutch national roads
+version: "2025.1"
+
+source:
+  provider: NDW (Nationale Databank Wegverkeersgegevens)
+  url: https://www.ndw.nu/
+  api: https://opendata.ndw.nu/
+  documentation: https://docs.ndw.nu/
+  doi: null
+
+license:
+  id: cc0-1.0
+  attribution: "NDW, Nationale Databank Wegverkeersgegevens"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: measurement_point
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2010, 2025]
+  resolution: 1min / hourly / daily
+  reference_period: current
+
+variables:
+  traffic_flow:
+    long_name: Traffic flow
+    standard_name: vehicle_count
+    units: vehicles/hour
+    description: Number of vehicles passing
+
+  traffic_speed:
+    long_name: Average traffic speed
+    standard_name: vehicle_speed
+    units: km/h
+    description: Average speed of vehicles
+
+  travel_time:
+    long_name: Travel time
+    standard_name: travel_time
+    units: seconds
+    description: Travel time for route segment
+
+  congestion_length:
+    long_name: Congestion length
+    standard_name: congestion_length
+    units: km
+    description: Length of traffic congestion
+
+  vehicle_kilometers:
+    long_name: Vehicle kilometers traveled
+    standard_name: vkt
+    units: km
+    description: Total distance traveled by all vehicles
+
+  heavy_vehicle_share:
+    long_name: Heavy vehicle percentage
+    standard_name: heavy_vehicle_share
+    units: percent
+    description: Share of trucks and buses
+
+  road_occupancy:
+    long_name: Road occupancy
+    standard_name: occupancy
+    units: percent
+    description: Time road is occupied by vehicles
+
+  delay_index:
+    long_name: Delay index
+    standard_name: delay_index
+    units: ratio
+    description: Actual travel time / free flow time
+
+processing:
+  download:
+    method: datex2
+    format: xml
+    authentication: api_key
+  
+  transform:
+    - parse_datex2
+    - aggregate_to_links
+    - calculate_indices
+
+quality:
+  completeness: 0.92
+  accuracy: sensor-based
+  update_frequency: 1min
+  last_updated: "2025-01-01"
+
+tags:
+  - traffic
+  - transport
+  - mobility
+  - NDW

@@ -1,0 +1,49 @@
+# Basisinformatie Overstromingen (Flood Scenarios)
+name: basisinfo_overstromingen
+description: Flood scenarios and consequences database for Dutch water safety assessment
+version: "2024.1"
+
+source:
+  provider: Rijkswaterstaat / Helpdesk Water
+  url: https://basisinformatie-overstromingen.nl/
+  documentation: https://www.helpdeskwater.nl/onderwerpen/waterveiligheid/
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Rijkswaterstaat"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: dike_ring
+
+temporal:
+  coverage: scenario-based
+  return_periods: [100, 300, 1000, 3000, 10000, 30000]
+
+variables:
+  breach_location:
+    description: Dike breach locations
+    units: point
+  flood_extent:
+    description: Flood extent polygons
+    units: polygon
+  max_depth:
+    description: Maximum water depth
+    units: m
+  damage_residential:
+    description: Residential damage
+    units: EUR
+  damage_infrastructure:
+    description: Infrastructure damage
+    units: EUR
+  evacuation_fraction:
+    description: Fraction requiring evacuation
+    units: ratio
+
+tags:
+  - flood
+  - scenarios
+  - consequences
+  - water-safety

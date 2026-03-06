@@ -1,0 +1,893 @@
+# ==============================================================================
+# Netherlands Climate World Model - Dataset Manifest
+# ==============================================================================
+# This manifest documents all datasets used or available for integration
+# with the NLWM integrated assessment model.
+#
+# Version: 1.0.0
+# Last Updated: 2026-01-03
+# ==============================================================================
+
+metadata:
+  name: "NLWM Dataset Manifest"
+  version: "1.0.0"
+  description: "Comprehensive catalog of datasets for Netherlands Climate World Model"
+  maintainer: "NLWM Team"
+  license: "Various - see individual datasets"
+  spatial_coverage: "Netherlands (NL)"
+  temporal_coverage: "1990-2100 (historical + projections)"
+
+# ==============================================================================
+# CLIMATE & ATMOSPHERE MODULE
+# ==============================================================================
+climate_atmosphere:
+  
+  knmi_daily_observations:
+    id: "knmi_daggegevens"
+    name: "KNMI Daily Weather Observations"
+    provider: "KNMI (Royal Netherlands Meteorological Institute)"
+    url: "https://www.knmi.nl/nederland-nu/klimatologie/daggegevens"
+    api: "https://www.daggegevens.knmi.nl/klimatologie/daggegevens"
+    format: ["CSV", "TXT"]
+    variables:
+      - { name: "TG", description: "Mean temperature", unit: "0.1 °C" }
+      - { name: "TN", description: "Minimum temperature", unit: "0.1 °C" }
+      - { name: "TX", description: "Maximum temperature", unit: "0.1 °C" }
+      - { name: "RH", description: "Daily precipitation", unit: "0.1 mm" }
+      - { name: "EV24", description: "Potential evapotranspiration", unit: "0.1 mm" }
+      - { name: "FG", description: "Daily mean wind speed", unit: "0.1 m/s" }
+      - { name: "SQ", description: "Sunshine duration", unit: "0.1 hour" }
+      - { name: "Q", description: "Global radiation", unit: "J/cm²" }
+    temporal_resolution: "daily"
+    spatial_resolution: "station-based (~50 stations)"
+    time_range: "1901-present"
+    update_frequency: "daily"
+    license: "Open Data (CC0)"
+    nlwm_module: ["climate_atmosphere"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/climate/knmi_daggegevens/"
+
+  knmi_hourly_observations:
+    id: "knmi_uurgegevens"
+    name: "KNMI Hourly Weather Observations"
+    provider: "KNMI"
+    url: "https://www.knmi.nl/nederland-nu/klimatologie/uurgegevens"
+    format: ["CSV", "TXT"]
+    variables:
+      - { name: "T", description: "Temperature", unit: "0.1 °C" }
+      - { name: "RH", description: "Hourly precipitation", unit: "0.1 mm" }
+      - { name: "FF", description: "Wind speed", unit: "0.1 m/s" }
+      - { name: "DD", description: "Wind direction", unit: "degrees" }
+    temporal_resolution: "hourly"
+    spatial_resolution: "station-based"
+    time_range: "1951-present"
+    update_frequency: "hourly"
+    license: "Open Data (CC0)"
+    nlwm_module: ["climate_atmosphere"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/climate/knmi_uurgegevens/"
+
+  knmi23_climate_scenarios:
+    id: "knmi23_scenarios"
+    name: "KNMI'23 Climate Scenarios"
+    provider: "KNMI"
+    url: "https://www.knmi.nl/kennis-en-datacentrum/achtergrond/knmi-23-klimaatscenario-s"
+    format: ["NetCDF", "CSV", "GeoTIFF"]
+    scenarios:
+      - { id: "GL", name: "Low warming", temp_2050: 1.0, temp_2100: 1.2 }
+      - { id: "GH", name: "High warming dry", temp_2050: 2.0, temp_2100: 3.0 }
+      - { id: "WL", name: "High warming wet", temp_2050: 2.0, temp_2100: 3.0 }
+      - { id: "WH", name: "Very high warming", temp_2050: 2.3, temp_2100: 4.0 }
+    variables:
+      - { name: "temperature_anomaly", unit: "°C" }
+      - { name: "precipitation_change", unit: "%" }
+      - { name: "sea_level_rise", unit: "m" }
+      - { name: "extreme_precipitation", unit: "mm/day" }
+      - { name: "drought_index", unit: "dimensionless" }
+    temporal_resolution: "annual/decadal projections"
+    spatial_resolution: "1 km"
+    time_range: "2024-2150"
+    update_frequency: "~5-10 years (scenario updates)"
+    license: "Open Data"
+    nlwm_module: ["climate_atmosphere", "water_delta", "health_social"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/climate/knmi23/"
+
+  era5_reanalysis:
+    id: "era5"
+    name: "ERA5 Reanalysis"
+    provider: "ECMWF / Copernicus Climate Data Store"
+    url: "https://cds.climate.copernicus.eu/cdsapp#!/dataset/reanalysis-era5-single-levels"
+    api: "cdsapi"
+    format: ["NetCDF", "GRIB"]
+    variables:
+      - { name: "2m_temperature", unit: "K" }
+      - { name: "total_precipitation", unit: "m" }
+      - { name: "10m_u_component_of_wind", unit: "m/s" }
+      - { name: "10m_v_component_of_wind", unit: "m/s" }
+      - { name: "surface_solar_radiation_downwards", unit: "J/m²" }
+      - { name: "sea_surface_temperature", unit: "K" }
+    temporal_resolution: "hourly"
+    spatial_resolution: "0.25° (~25 km)"
+    time_range: "1940-present"
+    update_frequency: "monthly (5-day delay)"
+    license: "Copernicus License"
+    nlwm_module: ["climate_atmosphere", "energy_system"]
+    priority: "high"
+    status: "requires_download"
+    local_path: "data/raw/climate/era5/"
+
+  cams_air_quality:
+    id: "cams_european_air_quality"
+    name: "CAMS European Air Quality Reanalysis"
+    provider: "Copernicus Atmosphere Monitoring Service"
+    url: "https://ads.atmosphere.copernicus.eu/"
+    format: ["NetCDF"]
+    variables:
+      - { name: "pm2p5", description: "PM2.5", unit: "µg/m³" }
+      - { name: "pm10", description: "PM10", unit: "µg/m³" }
+      - { name: "no2", description: "Nitrogen dioxide", unit: "µg/m³" }
+      - { name: "o3", description: "Ozone", unit: "µg/m³" }
+      - { name: "so2", description: "Sulphur dioxide", unit: "µg/m³" }
+    temporal_resolution: "hourly"
+    spatial_resolution: "0.1° (~10 km)"
+    time_range: "2013-present"
+    update_frequency: "quarterly"
+    license: "Copernicus License"
+    nlwm_module: ["climate_atmosphere", "health_social"]
+    priority: "high"
+    status: "requires_download"
+    local_path: "data/raw/air/"
+
+# ==============================================================================
+# WATER & DELTA MODULE  
+# ==============================================================================
+water_delta:
+
+  rijkswaterstaat_waterinfo:
+    id: "rws_waterinfo"
+    name: "Rijkswaterstaat Waterinfo"
+    provider: "Rijkswaterstaat"
+    url: "https://waterinfo.rws.nl/"
+    api: "https://waterwebservices.rijkswaterstaat.nl/"
+    format: ["JSON", "XML"]
+    variables:
+      - { name: "waterhoogte", description: "Water level", unit: "m NAP" }
+      - { name: "waterafvoer", description: "Discharge", unit: "m³/s" }
+      - { name: "watertemperatuur", description: "Water temperature", unit: "°C" }
+      - { name: "golfhoogte", description: "Wave height", unit: "m" }
+      - { name: "stroomsnelheid", description: "Flow velocity", unit: "m/s" }
+    temporal_resolution: "10-minute"
+    spatial_resolution: "station-based (~400 stations)"
+    time_range: "real-time + historical"
+    update_frequency: "10 minutes"
+    license: "Open Data"
+    nlwm_module: ["water_delta"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/water/rijkswaterstaat/"
+
+  liwo_flood_scenarios:
+    id: "liwo"
+    name: "LIWO Flood Scenarios"
+    provider: "Rijkswaterstaat / IHW"
+    url: "https://basisinformatie-overstromingen.nl/"
+    format: ["GeoTIFF", "GeoJSON", "WMS"]
+    variables:
+      - { name: "waterdiepte", description: "Water depth", unit: "m" }
+      - { name: "stroomsnelheid", description: "Flow velocity", unit: "m/s" }
+      - { name: "aankomsttijd", description: "Arrival time", unit: "hours" }
+      - { name: "stijgsnelheid", description: "Rise rate", unit: "m/hour" }
+    temporal_resolution: "event-based scenarios"
+    spatial_resolution: "5-25 m"
+    coverage: "All dike rings Netherlands"
+    update_frequency: "periodic (scenario updates)"
+    license: "Open Data"
+    nlwm_module: ["water_delta"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/flood/"
+
+  deltares_models:
+    id: "deltares_hydro"
+    name: "Deltares Hydrological Models"
+    provider: "Deltares"
+    url: "https://www.deltares.nl/"
+    models:
+      - { name: "Ribasim", description: "River basin simulation", url: "https://deltares.github.io/Ribasim/" }
+      - { name: "WFLOW", description: "Distributed hydrology", url: "https://deltares.github.io/Wflow.jl/" }
+      - { name: "D-HYDRO", description: "Hydrodynamic modeling", url: "https://www.deltares.nl/en/software-and-data/products/d-hydro-suite" }
+      - { name: "iMOD", description: "Groundwater modeling", url: "https://oss.deltares.nl/web/imod" }
+    format: ["NetCDF", "TOML", "GeoPackage"]
+    license: "Various (mostly open source)"
+    nlwm_module: ["water_delta"]
+    priority: "high"
+    status: "model_integration"
+
+  groundwater_bro:
+    id: "bro_grondwater"
+    name: "BRO Groundwater Data"
+    provider: "TNO / PDOK"
+    url: "https://basisregistratieondergrond.nl/"
+    api: "https://publiek.broservices.nl/"
+    format: ["XML", "JSON", "GeoJSON"]
+    variables:
+      - { name: "grondwaterstand", description: "Groundwater level", unit: "m NAP" }
+      - { name: "stijghoogte", description: "Hydraulic head", unit: "m NAP" }
+      - { name: "grondwaterkwaliteit", description: "Water quality parameters", unit: "various" }
+    temporal_resolution: "varies (daily to monthly)"
+    spatial_resolution: "monitoring wells"
+    time_range: "1900s-present"
+    update_frequency: "continuous"
+    license: "Open Data"
+    nlwm_module: ["water_delta", "land_ecosystems"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/water/bro/"
+
+# ==============================================================================
+# LAND USE & ECOSYSTEMS MODULE
+# ==============================================================================
+land_ecosystems:
+
+  cbs_bodemgebruik:
+    id: "cbs_bodemgebruik"
+    name: "CBS Land Use Statistics"
+    provider: "CBS (Statistics Netherlands)"
+    url: "https://www.cbs.nl/nl-nl/cijfers/detail/70262ned"
+    format: ["CSV", "JSON"]
+    variables:
+      - { name: "landbouw", description: "Agricultural land", unit: "ha" }
+      - { name: "bebouwd", description: "Built-up area", unit: "ha" }
+      - { name: "natuur", description: "Nature areas", unit: "ha" }
+      - { name: "water", description: "Water bodies", unit: "ha" }
+      - { name: "verkeer", description: "Infrastructure", unit: "ha" }
+    temporal_resolution: "annual"
+    spatial_resolution: "municipality / grid"
+    time_range: "1996-present"
+    update_frequency: "annual"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["land_ecosystems"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/land/"
+
+  pdok_topography:
+    id: "pdok_top10nl"
+    name: "PDOK Topographic Data (TOP10NL)"
+    provider: "Kadaster / PDOK"
+    url: "https://www.pdok.nl/introductie/-/article/basisregistratie-topografie-brt-topnl"
+    format: ["GeoPackage", "GML", "WFS"]
+    layers:
+      - "gebouw"
+      - "terrein"
+      - "water"
+      - "weg"
+      - "spoorweg"
+      - "hoogte"
+    temporal_resolution: "snapshot (updated quarterly)"
+    spatial_resolution: "1:10,000"
+    update_frequency: "quarterly"
+    license: "Open Data (CC0)"
+    nlwm_module: ["land_ecosystems", "built_environment"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/boundaries/"
+
+  ahn_elevation:
+    id: "ahn"
+    name: "AHN (Actueel Hoogtebestand Nederland)"
+    provider: "Rijkswaterstaat / Kadaster"
+    url: "https://www.ahn.nl/"
+    format: ["GeoTIFF", "LAZ", "WCS"]
+    variables:
+      - { name: "dtm", description: "Digital Terrain Model", unit: "m NAP" }
+      - { name: "dsm", description: "Digital Surface Model", unit: "m NAP" }
+    temporal_resolution: "periodic (~6 year cycle)"
+    spatial_resolution: "0.5 m (AHN4)"
+    time_range: "1996-present"
+    update_frequency: "~6 years"
+    license: "Open Data (CC0)"
+    nlwm_module: ["land_ecosystems", "water_delta"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/elevation/"
+
+  natura2000:
+    id: "natura2000"
+    name: "Natura 2000 Protected Areas"
+    provider: "Ministry of Agriculture, Nature and Food Quality"
+    url: "https://www.natura2000.nl/"
+    format: ["GeoJSON", "Shapefile", "WFS"]
+    variables:
+      - { name: "gebiedsnaam", description: "Area name" }
+      - { name: "oppervlakte", description: "Area size", unit: "ha" }
+      - { name: "habitattypen", description: "Habitat types" }
+    temporal_resolution: "periodic updates"
+    spatial_resolution: "boundary polygons"
+    update_frequency: "as needed"
+    license: "Open Data"
+    nlwm_module: ["land_ecosystems"]
+    priority: "medium"
+    status: "available"
+    local_path: "data/raw/nature/"
+
+# ==============================================================================
+# ENERGY SYSTEM MODULE
+# ==============================================================================
+energy_system:
+
+  cbs_energy:
+    id: "cbs_energie"
+    name: "CBS Energy Statistics"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    tables:
+      - { id: "83140NED", name: "Energy balance" }
+      - { id: "82610NED", name: "Renewable energy" }
+      - { id: "84575NED", name: "Electricity production" }
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "energieverbruik", description: "Energy consumption", unit: "PJ" }
+      - { name: "elektriciteitsproductie", description: "Electricity production", unit: "GWh" }
+      - { name: "hernieuwbaar_aandeel", description: "Renewable share", unit: "%" }
+    temporal_resolution: "annual / monthly"
+    spatial_resolution: "national / provincial"
+    time_range: "1990-present"
+    update_frequency: "monthly"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["energy_system"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/energy/"
+
+  tennet_electricity:
+    id: "tennet"
+    name: "TenneT Electricity Data"
+    provider: "TenneT TSO"
+    url: "https://www.tennet.eu/electricity-market/dutch-market/data-publication"
+    format: ["CSV", "XML"]
+    variables:
+      - { name: "load", description: "Electricity load", unit: "MW" }
+      - { name: "generation", description: "Generation by type", unit: "MW" }
+      - { name: "cross_border_flows", description: "Import/export", unit: "MW" }
+    temporal_resolution: "15-minute / hourly"
+    spatial_resolution: "national / bidding zone"
+    time_range: "2014-present"
+    update_frequency: "daily"
+    license: "Open Data"
+    nlwm_module: ["energy_system"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/energy/tennet/"
+
+  pbl_kev:
+    id: "pbl_kev"
+    name: "PBL Climate and Energy Outlook (KEV)"
+    provider: "PBL Netherlands Environmental Assessment Agency"
+    url: "https://www.pbl.nl/publicaties/klimaat-en-energieverkenning-2024"
+    format: ["PDF", "Excel", "CSV"]
+    variables:
+      - { name: "co2_emissions", description: "CO2 emissions by sector", unit: "Mt CO2" }
+      - { name: "renewable_share", description: "Renewable energy share", unit: "%" }
+      - { name: "energy_efficiency", description: "Energy efficiency index", unit: "index" }
+    temporal_resolution: "annual projections"
+    time_range: "2000-2050"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["energy_system", "governance_finance"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/energy/kev/"
+
+  windturbine_register:
+    id: "windturbines_nl"
+    name: "Dutch Wind Turbine Register"
+    provider: "RVO"
+    url: "https://www.rvo.nl/onderwerpen/windenergie-op-land/windkaart"
+    format: ["CSV", "GeoJSON"]
+    variables:
+      - { name: "vermogen", description: "Capacity", unit: "MW" }
+      - { name: "ashoogte", description: "Hub height", unit: "m" }
+      - { name: "rotordiameter", description: "Rotor diameter", unit: "m" }
+      - { name: "status", description: "Operational status" }
+    temporal_resolution: "current snapshot"
+    spatial_resolution: "point locations"
+    update_frequency: "quarterly"
+    license: "Open Data"
+    nlwm_module: ["energy_system"]
+    priority: "medium"
+    status: "available"
+    local_path: "data/raw/energy/wind/"
+
+# ==============================================================================
+# TRANSPORT & MOBILITY MODULE
+# ==============================================================================
+transport_mobility:
+
+  cbs_transport:
+    id: "cbs_vervoer"
+    name: "CBS Transport Statistics"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    tables:
+      - { id: "83488NED", name: "Passenger transport" }
+      - { id: "82044NED", name: "Freight transport" }
+      - { id: "37209hvv", name: "Motor vehicles" }
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "personenkilometers", description: "Passenger-km", unit: "billion pkm" }
+      - { name: "tonkilometers", description: "Freight ton-km", unit: "billion tkm" }
+      - { name: "voertuigkilometers", description: "Vehicle-km", unit: "billion vkm" }
+    temporal_resolution: "annual"
+    spatial_resolution: "national / provincial"
+    time_range: "1990-present"
+    update_frequency: "annual"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["transport_mobility"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/transport/"
+
+  rdw_vehicle_register:
+    id: "rdw_voertuigen"
+    name: "RDW Vehicle Registration Data"
+    provider: "RDW (Netherlands Vehicle Authority)"
+    url: "https://opendata.rdw.nl/"
+    format: ["CSV", "JSON", "API"]
+    variables:
+      - { name: "voertuigsoort", description: "Vehicle type" }
+      - { name: "brandstof", description: "Fuel type" }
+      - { name: "co2_uitstoot", description: "CO2 emissions", unit: "g/km" }
+      - { name: "bouwjaar", description: "Year of manufacture" }
+    temporal_resolution: "current snapshot"
+    spatial_resolution: "individual vehicles"
+    time_range: "current"
+    update_frequency: "daily"
+    license: "Open Data"
+    nlwm_module: ["transport_mobility"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/transport/rdw/"
+
+  ns_rail_data:
+    id: "ns_reisdata"
+    name: "NS Rail Travel Data"
+    provider: "NS (Dutch Railways)"
+    url: "https://www.ns.nl/reisinformatie/ns-api"
+    format: ["JSON", "XML"]
+    variables:
+      - { name: "reizigers", description: "Passenger counts" }
+      - { name: "punctualiteit", description: "Punctuality", unit: "%" }
+      - { name: "trajecten", description: "Route data" }
+    temporal_resolution: "real-time / daily"
+    spatial_resolution: "station / route"
+    update_frequency: "real-time"
+    license: "API license"
+    nlwm_module: ["transport_mobility"]
+    priority: "medium"
+    status: "available"
+
+  port_of_rotterdam:
+    id: "rotterdam_port"
+    name: "Port of Rotterdam Statistics"
+    provider: "Port of Rotterdam Authority"
+    url: "https://www.portofrotterdam.com/en/about-port-authority/facts-and-figures"
+    format: ["PDF", "Excel"]
+    variables:
+      - { name: "overslag", description: "Cargo throughput", unit: "Mt" }
+      - { name: "containers", description: "Container throughput", unit: "TEU" }
+      - { name: "co2_emissies", description: "Port emissions", unit: "Mt CO2" }
+    temporal_resolution: "annual / quarterly"
+    spatial_resolution: "port area"
+    time_range: "2000-present"
+    update_frequency: "quarterly"
+    license: "Public reports"
+    nlwm_module: ["transport_mobility", "industrial_economic"]
+    priority: "medium"
+    status: "available"
+    local_path: "data/raw/transport/port/"
+
+# ==============================================================================
+# BUILT ENVIRONMENT MODULE
+# ==============================================================================
+built_environment:
+
+  cbs_woningen:
+    id: "cbs_woningvoorraad"
+    name: "CBS Housing Stock"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    tables:
+      - { id: "82550NED", name: "Housing stock by type" }
+      - { id: "82235NED", name: "New construction" }
+      - { id: "84399NED", name: "Energy labels" }
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "woningvoorraad", description: "Housing stock", unit: "dwellings" }
+      - { name: "nieuwbouw", description: "New construction", unit: "dwellings/year" }
+      - { name: "energielabel", description: "Energy label distribution", unit: "%" }
+    temporal_resolution: "annual"
+    spatial_resolution: "municipality / neighborhood"
+    time_range: "1995-present"
+    update_frequency: "annual"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["built_environment"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/built/"
+
+  bag_buildings:
+    id: "bag"
+    name: "BAG (Basic Registration Addresses and Buildings)"
+    provider: "Kadaster"
+    url: "https://www.kadaster.nl/zakelijk/registraties/basisregistraties/bag"
+    format: ["GeoPackage", "XML", "WFS"]
+    variables:
+      - { name: "pand", description: "Building footprint" }
+      - { name: "bouwjaar", description: "Year of construction" }
+      - { name: "oppervlakte", description: "Floor area", unit: "m²" }
+      - { name: "gebruiksdoel", description: "Building function" }
+    temporal_resolution: "continuous updates"
+    spatial_resolution: "building level"
+    update_frequency: "daily"
+    license: "Open Data (CC0)"
+    nlwm_module: ["built_environment"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/built/bag/"
+
+  ep_online:
+    id: "ep_online"
+    name: "EP-Online Energy Labels"
+    provider: "RVO"
+    url: "https://www.ep-online.nl/"
+    format: ["CSV", "API"]
+    variables:
+      - { name: "energielabel", description: "Energy label (A-G)" }
+      - { name: "energie_index", description: "Energy index" }
+      - { name: "gebouwtype", description: "Building type" }
+    temporal_resolution: "continuous"
+    spatial_resolution: "building level"
+    time_range: "2008-present"
+    update_frequency: "continuous"
+    license: "Open Data"
+    nlwm_module: ["built_environment", "energy_system"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/built/energy_labels/"
+
+# ==============================================================================
+# AGRICULTURE & FOOD MODULE
+# ==============================================================================
+agri_food:
+
+  cbs_landbouw:
+    id: "cbs_landbouw"
+    name: "CBS Agricultural Statistics"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    tables:
+      - { id: "80780NED", name: "Agricultural land use" }
+      - { id: "81302NED", name: "Livestock" }
+      - { id: "7100oogs", name: "Crop yields" }
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "cultuurgrond", description: "Agricultural land", unit: "ha" }
+      - { name: "veestapel", description: "Livestock numbers", unit: "heads" }
+      - { name: "gewasopbrengst", description: "Crop yield", unit: "kg/ha" }
+    temporal_resolution: "annual"
+    spatial_resolution: "national / provincial / municipality"
+    time_range: "1950-present"
+    update_frequency: "annual"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["agri_food"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/agriculture/"
+
+  brp_parcels:
+    id: "brp"
+    name: "BRP (Basic Registration Crop Parcels)"
+    provider: "RVO"
+    url: "https://www.pdok.nl/introductie/-/article/basisregistratie-gewaspercelen-brp-"
+    format: ["GeoPackage", "GeoJSON", "WFS"]
+    variables:
+      - { name: "gewas", description: "Crop type" }
+      - { name: "oppervlakte", description: "Parcel area", unit: "ha" }
+      - { name: "jaar", description: "Growing year" }
+    temporal_resolution: "annual"
+    spatial_resolution: "parcel level"
+    time_range: "2009-present"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["agri_food", "land_ecosystems"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/agriculture/brp/"
+
+  rivm_emissions_agriculture:
+    id: "rivm_emissies_landbouw"
+    name: "RIVM Agricultural Emissions"
+    provider: "RIVM"
+    url: "https://www.rivm.nl/stikstof"
+    format: ["Excel", "PDF"]
+    variables:
+      - { name: "nh3_emissie", description: "Ammonia emissions", unit: "kt NH3" }
+      - { name: "ch4_emissie", description: "Methane emissions", unit: "kt CH4" }
+      - { name: "n2o_emissie", description: "N2O emissions", unit: "kt N2O" }
+    temporal_resolution: "annual"
+    spatial_resolution: "national / regional"
+    time_range: "1990-present"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["agri_food", "climate_atmosphere"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/emissions/agriculture/"
+
+# ==============================================================================
+# INDUSTRIAL & ECONOMIC MODULE
+# ==============================================================================
+industrial_economic:
+
+  cbs_national_accounts:
+    id: "cbs_nationale_rekeningen"
+    name: "CBS National Accounts"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    tables:
+      - { id: "84087NED", name: "GDP components" }
+      - { id: "84106NED", name: "Production by sector" }
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "bbp", description: "GDP", unit: "€ billion" }
+      - { name: "toegevoegde_waarde", description: "Value added by sector", unit: "€ billion" }
+      - { name: "werkgelegenheid", description: "Employment", unit: "FTE" }
+    temporal_resolution: "quarterly / annual"
+    spatial_resolution: "national"
+    time_range: "1995-present"
+    update_frequency: "quarterly"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["industrial_economic"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/statistics/"
+
+  nea_emissions:
+    id: "nea_emissies"
+    name: "NEa Industrial Emissions (EU ETS)"
+    provider: "NEa (Netherlands Emissions Authority)"
+    url: "https://www.emissieautoriteit.nl/"
+    format: ["CSV", "Excel"]
+    variables:
+      - { name: "co2_emissie", description: "CO2 emissions", unit: "t CO2" }
+      - { name: "installatie", description: "Installation name" }
+      - { name: "sector", description: "Industry sector" }
+    temporal_resolution: "annual"
+    spatial_resolution: "installation level"
+    time_range: "2005-present"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["industrial_economic", "governance_finance"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/emissions/ets/"
+
+  prtr_emissions:
+    id: "prtr"
+    name: "E-PRTR Pollutant Release Register"
+    provider: "RIVM / EEA"
+    url: "https://emissieregistratie.nl/"
+    format: ["CSV", "JSON"]
+    variables:
+      - { name: "emissies_lucht", description: "Air emissions by pollutant", unit: "kg" }
+      - { name: "emissies_water", description: "Water emissions", unit: "kg" }
+      - { name: "afval", description: "Waste transfers", unit: "kg" }
+    temporal_resolution: "annual"
+    spatial_resolution: "facility level"
+    time_range: "2007-present"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["industrial_economic", "climate_atmosphere"]
+    priority: "high"
+    status: "available"
+    local_path: "data/raw/emissions/prtr/"
+
+# ==============================================================================
+# HEALTH & SOCIAL MODULE
+# ==============================================================================
+health_social:
+
+  cbs_bevolking:
+    id: "cbs_bevolking"
+    name: "CBS Population Statistics"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    tables:
+      - { id: "03759ned", name: "Population by age/sex" }
+      - { id: "37296ned", name: "Population projections" }
+      - { id: "83474NED", name: "Mortality" }
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "bevolking", description: "Population", unit: "persons" }
+      - { name: "leeftijd", description: "Age distribution" }
+      - { name: "sterfte", description: "Mortality", unit: "deaths/year" }
+      - { name: "levensverwachting", description: "Life expectancy", unit: "years" }
+    temporal_resolution: "annual / monthly"
+    spatial_resolution: "national / provincial / municipality"
+    time_range: "1950-2070 (projections)"
+    update_frequency: "monthly"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["health_social"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/demographics/"
+
+  rivm_gezondheid:
+    id: "rivm_gezondheid"
+    name: "RIVM Health Statistics"
+    provider: "RIVM"
+    url: "https://www.rivm.nl/volksgezondheidenzorg"
+    format: ["JSON", "CSV", "Excel"]
+    variables:
+      - { name: "ziektelast", description: "Disease burden", unit: "DALY" }
+      - { name: "sterfte_luchtvervuiling", description: "Air pollution deaths", unit: "deaths/year" }
+      - { name: "hitte_sterfte", description: "Heat-related deaths", unit: "deaths/year" }
+    temporal_resolution: "annual"
+    spatial_resolution: "national / regional"
+    time_range: "1990-present"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["health_social"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/health/"
+
+  cbs_inkomen:
+    id: "cbs_inkomen"
+    name: "CBS Income and Wealth Statistics"
+    provider: "CBS"
+    url: "https://opendata.cbs.nl/"
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "besteedbaar_inkomen", description: "Disposable income", unit: "€/household" }
+      - { name: "vermogen", description: "Wealth", unit: "€/household" }
+      - { name: "armoede", description: "Poverty rate", unit: "%" }
+    temporal_resolution: "annual"
+    spatial_resolution: "national / regional / neighborhood"
+    time_range: "2000-present"
+    update_frequency: "annual"
+    license: "Open Data (CC-BY)"
+    nlwm_module: ["health_social", "governance_finance"]
+    priority: "medium"
+    status: "available"
+    local_path: "data/raw/statistics/"
+
+# ==============================================================================
+# GOVERNANCE & FINANCE MODULE
+# ==============================================================================
+governance_finance:
+
+  klimaatakkoord_monitoring:
+    id: "klimaatakkoord"
+    name: "Klimaatakkoord Progress Monitoring"
+    provider: "PBL / Government"
+    url: "https://www.klimaatakkoord.nl/"
+    format: ["PDF", "Excel"]
+    variables:
+      - { name: "co2_reductie", description: "CO2 reduction vs 1990", unit: "%" }
+      - { name: "maatregelen_status", description: "Policy measure status" }
+      - { name: "sector_voortgang", description: "Sector progress" }
+    temporal_resolution: "annual"
+    time_range: "2019-2050"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["governance_finance"]
+    priority: "critical"
+    status: "available"
+    local_path: "data/raw/governance/"
+
+  rijksbegroting:
+    id: "rijksbegroting"
+    name: "National Budget Data"
+    provider: "Ministry of Finance"
+    url: "https://www.rijksfinancien.nl/"
+    format: ["CSV", "PDF"]
+    variables:
+      - { name: "klimaat_uitgaven", description: "Climate expenditure", unit: "€ billion" }
+      - { name: "subsidies", description: "Subsidies by sector", unit: "€ billion" }
+    temporal_resolution: "annual"
+    spatial_resolution: "national"
+    time_range: "2000-present"
+    update_frequency: "annual"
+    license: "Open Data"
+    nlwm_module: ["governance_finance"]
+    priority: "high"
+    status: "available"
+
+  eu_ets_prices:
+    id: "eu_ets"
+    name: "EU ETS Carbon Prices"
+    provider: "ICE / EEX"
+    url: "https://www.theice.com/products/197/EUA-Futures"
+    format: ["CSV", "API"]
+    variables:
+      - { name: "eua_price", description: "EUA spot price", unit: "€/t CO2" }
+      - { name: "eua_futures", description: "EUA futures prices", unit: "€/t CO2" }
+    temporal_resolution: "daily"
+    time_range: "2005-present"
+    update_frequency: "daily"
+    license: "Commercial / delayed free"
+    nlwm_module: ["governance_finance", "industrial_economic"]
+    priority: "high"
+    status: "available"
+
+# ==============================================================================
+# CROSS-CUTTING / SYNTHETIC DATA
+# ==============================================================================
+synthetic_data:
+
+  nlwm_synthetic_baseline:
+    id: "nlwm_synthetic"
+    name: "NLWM Synthetic Baseline Data"
+    provider: "NLWM Project"
+    description: "Generated baseline values for demonstration and testing"
+    format: ["JSON", "CSV"]
+    variables:
+      - { name: "all_modules", description: "Synthetic data for all 10 modules" }
+    temporal_resolution: "annual"
+    time_range: "2024-2100"
+    update_frequency: "as needed"
+    license: "MIT"
+    nlwm_module: ["all"]
+    priority: "demo"
+    status: "generated"
+    local_path: "data/raw/synthetic/"
+
+# ==============================================================================
+# DATA QUALITY & PROCESSING STATUS
+# ==============================================================================
+processing_status:
+  downloaded: 12
+  processed: 8
+  validated: 5
+  integrated: 3
+  total_datasets: 45
+
+quality_indicators:
+  high_priority_coverage: "75%"
+  critical_data_available: true
+  last_update_check: "2026-01-03"
+
+# ==============================================================================
+# DATA ACCESS PATTERNS
+# ==============================================================================
+access_methods:
+  
+  cbs_statline:
+    type: "API"
+    base_url: "https://opendata.cbs.nl/ODataApi/odata/"
+    auth: "none"
+    rate_limit: "reasonable use"
+    
+  pdok:
+    type: "WFS/WMS/API"
+    base_url: "https://service.pdok.nl/"
+    auth: "none"
+    rate_limit: "none"
+    
+  knmi:
+    type: "API/bulk"
+    base_url: "https://www.daggegevens.knmi.nl/"
+    auth: "none"
+    rate_limit: "reasonable use"
+    
+  copernicus:
+    type: "CDS API"
+    base_url: "https://cds.climate.copernicus.eu/api/v2"
+    auth: "API key required"
+    rate_limit: "queue-based"

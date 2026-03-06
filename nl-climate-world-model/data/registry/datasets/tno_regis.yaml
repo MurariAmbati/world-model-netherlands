@@ -1,0 +1,50 @@
+# TNO REGIS II Subsurface Model
+name: tno_regis
+description: TNO REGIS II hydrogeological model of the Dutch subsurface
+version: "2.2"
+
+source:
+  provider: TNO Geological Survey of the Netherlands
+  url: https://www.dinoloket.nl/regis-ii-hydrogeologisch-model
+  viewer: https://www.dinoloket.nl/ondergrondmodellen
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "TNO - Geologische Dienst Nederland"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 100m x 100m
+
+temporal:
+  coverage: geological
+  resolution: static
+
+variables:
+  lithology:
+    description: Lithological units
+    units: category
+  top_depth:
+    description: Top of layer depth
+    units: m NAP
+  bottom_depth:
+    description: Bottom of layer depth
+    units: m NAP
+  kh:
+    description: Horizontal hydraulic conductivity
+    units: m/day
+  kv:
+    description: Vertical hydraulic conductivity
+    units: m/day
+  porosity:
+    description: Effective porosity
+    units: ratio
+
+tags:
+  - geology
+  - hydrogeology
+  - subsurface
+  - TNO
+  - REGIS

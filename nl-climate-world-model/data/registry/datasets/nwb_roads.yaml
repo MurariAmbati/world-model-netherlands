@@ -1,0 +1,49 @@
+# NWB - Nationaal Wegenbestand
+name: nwb_roads
+description: National Road Database - complete Dutch road network
+version: "2024"
+
+source:
+  provider: PDOK / Rijkswaterstaat
+  url: https://www.pdok.nl/introductie/-/article/nationaal-wegen-bestand-nwb-
+  wfs: https://service.pdok.nl/rws/nwb-wegen/wfs/v1_0
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Rijkswaterstaat"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: road segment
+
+temporal:
+  coverage: current
+  resolution: monthly updates
+
+variables:
+  road_type:
+    description: Road classification (highway, regional, local)
+    units: category
+  road_name:
+    description: Official road name/number
+    units: text
+  speed_limit:
+    description: Maximum speed limit
+    units: km/h
+  lanes:
+    description: Number of lanes
+    units: count
+  surface_type:
+    description: Road surface material
+    units: category
+  road_length:
+    description: Road segment length
+    units: m
+
+tags:
+  - roads
+  - infrastructure
+  - NWB
+  - PDOK

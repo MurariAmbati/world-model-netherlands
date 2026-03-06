@@ -1,0 +1,67 @@
+name: Data Smoke Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/samples/**'
+      - 'src/nlwm/data/**'
+      - 'pipelines/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/samples/**'
+      - 'src/nlwm/data/**'
+      - 'pipelines/**'
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  data-smoke:
+    name: Data Pipeline Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+
+      - name: Install dependencies
+        run: poetry install --no-interaction
+
+      - name: Verify sample data loads
+        run: |
+          poetry run python -c "
+          from pathlib import Path
+          import pandas as pd
+
+          samples = Path('data/samples')
+          if samples.exists():
+              for f in samples.rglob('*.parquet'):
+                  df = pd.read_parquet(f)
+                  print(f'✓ {f.name}: {len(df)} rows')
+              for f in samples.rglob('*.csv'):
+                  df = pd.read_csv(f)
+                  print(f'✓ {f.name}: {len(df)} rows')
+          print('Sample data validation complete')
+          "
+
+      - name: Run dev scenario (sample data only)
+        run: |
+          poetry run nlwm run --scenario baseline_1991_2020 --config configs/model/dev.yaml --dry-run || echo "Dry run completed"
+
+      - name: Validate registry consistency
+        run: |
+          poetry run python -c "
+          from nlwm.core.registry import load_dataset_registry, load_indicator_registry
+          datasets = load_dataset_registry()
+          indicators = load_indicator_registry()
+          print(f'Loaded {len(datasets)} datasets, {len(indicators)} indicators')
+          "

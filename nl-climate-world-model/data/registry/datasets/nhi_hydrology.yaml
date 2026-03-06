@@ -1,0 +1,49 @@
+# NHI - Nederlands Hydrologisch Instrumentarium
+name: nhi_hydrology
+description: Dutch National Hydrological Instrument including LHM model data
+version: "2024.1"
+
+source:
+  provider: NHI Consortium (Deltares, RIVM, WUR, RWS)
+  url: https://www.nhi.nu/
+  data_portal: https://data.nhi.nu/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "NHI Consortium"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 250m
+
+temporal:
+  coverage: [1990, 2024]
+  resolution: daily
+
+variables:
+  groundwater_head:
+    description: Groundwater head
+    units: m NAP
+  soil_moisture:
+    description: Soil moisture content
+    units: m3/m3
+  actual_evaporation:
+    description: Actual evapotranspiration
+    units: mm/day
+  surface_runoff:
+    description: Surface water runoff
+    units: mm/day
+  drainage:
+    description: Drainage to surface water
+    units: mm/day
+  seepage:
+    description: Seepage from/to groundwater
+    units: mm/day
+
+tags:
+  - hydrology
+  - groundwater
+  - NHI
+  - LHM

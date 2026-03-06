@@ -1,0 +1,50 @@
+# JRC Heat Pump Market - Netherlands
+name: jrc_heat_pump
+description: JRC heat pump market country fiche for Netherlands
+version: "2023"
+
+source:
+  provider: European Commission JRC
+  url: https://energy.ec.europa.eu/topics/energy-efficiency/heat-pumps_en
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "European Commission JRC"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [2010, 2023]
+  resolution: yearly
+
+variables:
+  heat_pump_stock:
+    description: Total installed heat pumps
+    units: count
+  annual_sales:
+    description: Annual heat pump sales
+    units: count
+  market_growth:
+    description: Annual market growth rate
+    units: percent
+  residential_share:
+    description: Share in residential sector
+    units: percent
+  average_capacity:
+    description: Average installed capacity
+    units: kW
+
+heat_pump_types:
+  - air_to_water
+  - ground_source
+  - air_to_air
+  - hybrid
+
+tags:
+  - heat-pump
+  - heating
+  - JRC
+  - energy-transition

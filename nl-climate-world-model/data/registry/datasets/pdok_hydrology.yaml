@@ -1,0 +1,40 @@
+# PDOK Hydrology Layers
+name: pdok_hydrology
+description: PDOK/Nationaal Georegister hydrology layers including water bodies and catchments
+version: "2024.1"
+
+source:
+  provider: PDOK / Kadaster
+  url: https://www.pdok.nl/
+  services:
+    - https://service.pdok.nl/hwh/hydroobjecten/
+    - https://service.pdok.nl/rws/legger/
+  doi: null
+
+license:
+  id: cc0
+  attribution: "PDOK"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: vector
+
+temporal:
+  coverage: current
+  resolution: static
+
+layers:
+  hydroobjecten:
+    description: Water bodies and watercourses
+  legger:
+    description: Water authority register
+  afwateringseenheden:
+    description: Drainage units
+  stroomgebieden:
+    description: River catchments
+
+tags:
+  - hydrology
+  - PDOK
+  - water-bodies

@@ -1,0 +1,57 @@
+# CBS Bestand Bodemgebruik (BBG)
+name: cbs_bbg
+description: CBS land use statistics time series (Bestand Bodemgebruik)
+version: "2024.1"
+
+source:
+  provider: CBS
+  url: https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/natuur-en-milieu/bestand-bodemgebruik
+  pdok: https://service.pdok.nl/cbs/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: polygon
+
+temporal:
+  coverage: [1996, 2020]
+  resolution: 3-yearly
+
+categories:
+  traffic:
+    description: Roads, railways, airports
+  built_up:
+    description: Urban and built areas
+  semi_built_up:
+    description: Semi-built areas
+  recreation:
+    description: Recreational areas
+  agriculture:
+    description: Agricultural land
+  forest:
+    description: Forest and woodland
+  nature:
+    description: Nature areas
+  inland_water:
+    description: Lakes and rivers
+  external_water:
+    description: Coastal waters
+
+variables:
+  area_ha:
+    description: Area in hectares
+    units: ha
+  land_use_code:
+    description: BBG land use classification code
+    units: category
+
+tags:
+  - land-use
+  - time-series
+  - CBS
+  - BBG

@@ -1,0 +1,159 @@
+# Agriculture & Food Module Configuration (AGRI)
+# Layer 3 module
+
+module: agri_food
+id: agri
+version: "1.0.0"
+description: |
+  Agricultural production, livestock, greenhouse horticulture, and food trade.
+  Computes agricultural emissions (CH4, N2O, NH3) and food system metrics.
+
+enabled: true
+order: 3
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: clim
+    inputs: [nl.climate.t_mean, nl.climate.precip_total, nl.climate.heatwave_days, nl.climate.drought_index]
+  - module: land
+    inputs: [nl.land.area_agri_ha]
+  - module: gw
+    inputs: [nl.gw.abstraction_stress_index, nl.gw.too_low_days]
+  - module: pold
+    inputs: [nl.polder.freshwater_storage_index]
+
+downstream_consumers:
+  - module: clim
+    uses: [nl.agri.ch4_mtco2e, nl.agri.n2o_mtco2e]
+  - module: air
+    uses: [nl.agri.nh3_t]
+  - module: energy
+    uses: [nl.agri.greenhouse_heat_demand_pj, nl.agri.greenhouse_power_to_grid_twh]
+  - module: econ
+    uses: [nl.food.exports_eur, nl.food.imports_eur]
+  - module: health
+    uses: [nl.food.supply_chain_resilience_index]
+  - module: gov
+    uses: [nl.agri.ch4_mtco2e, nl.agri.n2o_mtco2e, nl.agri.nh3_t]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  - id: cbs_agricultural_census
+    number: 61
+    role: [R]
+    variables: [livestock, crops, farms]
+  - id: wur_agriculture_facts
+    number: 62
+    role: [C, V]
+    variables: [production, trade]
+  - id: glastuinbouw
+    number: 63
+    role: [R, C]
+    variables: [area, energy, production]
+  - id: cbs_agri_trade
+    number: 64
+    role: [R]
+    variables: [imports, exports]
+  - id: rotterdam_agrifood
+    number: 65
+    role: [C, R]
+    variables: [throughput, cold_chain]
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.agri.livestock_heads_by_type
+    type: table
+    units: heads
+    description: Livestock numbers
+  - id: nl.agri.milk_l
+    type: scalar
+    units: million L/year
+    description: Milk production
+  - id: nl.agri.meat_t
+    type: scalar
+    units: tonnes/year
+    description: Meat production
+  - id: nl.agri.eggs_t
+    type: scalar
+    units: tonnes/year
+    description: Egg production
+  - id: nl.agri.crop_area_ha_by_crop
+    type: table
+    units: hectares
+    description: Crop area by type
+  - id: nl.agri.crop_production_t
+    type: table
+    units: tonnes/year
+    description: Crop production
+  - id: nl.agri.greenhouse_area_ha
+    type: scalar
+    units: hectares
+    description: Greenhouse area
+  - id: nl.agri.greenhouse_heat_demand_pj
+    type: scalar
+    units: PJ/year
+    description: Greenhouse heat demand
+  - id: nl.agri.greenhouse_power_to_grid_twh
+    type: scalar
+    units: TWh/year
+    description: CHP electricity to grid
+  - id: nl.agri.ch4_mtco2e
+    type: scalar
+    units: Mt CO2eq/year
+    description: Methane emissions
+  - id: nl.agri.n2o_mtco2e
+    type: scalar
+    units: Mt CO2eq/year
+    description: N2O emissions
+  - id: nl.agri.nh3_t
+    type: table
+    units: tonnes/year
+    description: Ammonia emissions
+  - id: nl.food.imports_eur
+    type: scalar
+    units: billion EUR/year
+    description: Food imports
+  - id: nl.food.exports_eur
+    type: scalar
+    units: billion EUR/year
+    description: Food exports
+  - id: nl.food.supply_chain_resilience_index
+    type: scalar
+    units: index
+    description: Supply chain resilience
+
+parameters:
+  crops:
+    yield_temperature_sensitivity: -0.05  # per °C above optimal
+    yield_drought_sensitivity: -0.10
+    optimal_temperature_wheat: 18.0
+    salinization_yield_loss: 0.20
+  
+  livestock:
+    dairy_methane_kg_head: 130
+    nitrogen_excretion_kg_head: 120
+    livestock_reduction_target: 0.30
+  
+  transition:
+    organic_growth_rate: 0.05
+    precision_agriculture_adoption: 0.03
+    protein_transition_rate: 0.02
+  
+  water:
+    irrigation_need_threshold: 50  # mm deficit
+    freshwater_priority: 0.15  # share of total
+
+spatial:
+  aggregation_levels:
+    - national
+    - province
+    - agricultural_region
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/crop_yield_functions.md"

@@ -1,0 +1,50 @@
+# CBS Goods Transport Statistics
+name: cbs_goods_transport
+description: CBS freight and goods transport statistics
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/#/CBS/nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/border crossing
+
+temporal:
+  coverage: [2000, 2023]
+  resolution: yearly/quarterly
+
+variables:
+  road_freight:
+    description: Road freight volume
+    units: million tonnes
+  road_freight_km:
+    description: Road freight tonne-kilometers
+    units: billion tkm
+  rail_freight:
+    description: Rail freight volume
+    units: million tonnes
+  inland_shipping:
+    description: Inland waterway freight
+    units: million tonnes
+  sea_freight:
+    description: Seaport throughput
+    units: million tonnes
+
+ports:
+  rotterdam:
+    description: Port of Rotterdam throughput
+  amsterdam:
+    description: Port of Amsterdam throughput
+
+tags:
+  - freight
+  - goods
+  - logistics
+  - CBS

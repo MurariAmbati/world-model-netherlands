@@ -1,0 +1,59 @@
+# CBS Agricultural Census
+name: cbs_agricultural_census
+description: CBS agricultural census and farm statistics
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/#/CBS/nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/province/municipality
+
+temporal:
+  coverage: [1980, 2023]
+  resolution: yearly
+
+variables:
+  farm_count:
+    description: Number of farms
+    units: count
+  agricultural_area:
+    description: Total agricultural area
+    units: hectares
+  livestock:
+    description: Livestock numbers by type
+    units: count
+  crop_area:
+    description: Crop cultivation area
+    units: hectares
+  organic_farms:
+    description: Organic certified farms
+    units: count
+
+livestock_types:
+  - cattle
+  - dairy_cows
+  - pigs
+  - poultry
+  - sheep
+  - goats
+
+crop_types:
+  - arable
+  - grassland
+  - vegetables
+  - fruit
+  - greenhouse
+
+tags:
+  - agriculture
+  - farming
+  - livestock
+  - CBS

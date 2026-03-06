@@ -1,0 +1,52 @@
+# KNMI'23 Climate Scenarios User Report Tables
+name: knmi23_scenarios_tables
+description: KNMI'23 climate scenario tables and extreme event statistics from user report
+version: "2023.1"
+
+source:
+  provider: KNMI
+  url: https://www.knmi.nl/kennis-en-datacentrum/achtergrond/knmi-23-klimaatscenario-s
+  report: https://cdn.knmi.nl/system/downloads/files/000/000/798/original/KNMI23_gebruikersrapport_NL.pdf
+  doi: null
+
+license:
+  id: knmi_open
+  attribution: "KNMI"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/regional
+
+temporal:
+  coverage: [2024, 2100]
+  horizons: [2050, 2100]
+  scenarios: [GL, GH, WL, WH]
+
+variables:
+  temperature_change:
+    description: Mean temperature change by scenario/horizon
+    units: degC
+  precipitation_winter:
+    description: Winter precipitation change
+    units: percent
+  precipitation_summer:
+    description: Summer precipitation change
+    units: percent
+  sea_level_rise:
+    description: Sea level rise projections
+    units: m
+  extreme_precipitation:
+    description: Changes in extreme precipitation events
+    units: percent
+  heat_wave_frequency:
+    description: Heat wave frequency multiplier
+    units: ratio
+  drought_frequency:
+    description: Drought frequency change
+    units: percent
+
+tags:
+  - climate
+  - scenarios
+  - KNMI23
+  - extremes

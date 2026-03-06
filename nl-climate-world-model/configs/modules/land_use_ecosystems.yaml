@@ -1,0 +1,258 @@
+# Land Use & Ecosystems Module Configuration
+# Module B8 (LAND) in execution Layer 2
+
+module: land_use_ecosystems
+module_id: LAND
+version: "0.1.0"
+description: |
+  Models land use change, ecosystem health, and nature-based solutions.
+  Includes peatland emissions, urban expansion, and biodiversity indicators.
+  Tracks Natura 2000 condition, biodiversity loss, and peat subsidence.
+
+enabled: true
+order: 3
+execution_layer: 2
+
+# =========================================================================
+# UPSTREAM MODULE DEPENDENCIES
+# =========================================================================
+upstream_modules:
+  gw:
+    inputs:
+      - indicator: groundwater_level_mean
+        role: R  # determines peat oxidation rate
+
+# =========================================================================
+# DOWNSTREAM CONSUMERS
+# =========================================================================
+downstream_consumers:
+  agri:
+    outputs_used:
+      - land_area_agriculture_km2  # determines cultivable area
+      - peat_subsidence_mm_yr  # affects drainage costs
+  built:
+    outputs_used:
+      - land_area_urban_km2  # urban expansion baseline
+      - nnn_connectivity_index  # green corridor planning
+  health:
+    outputs_used:
+      - land_area_nature_km2  # recreation and wellbeing
+  gov:
+    outputs_used:
+      - peat_co2_emission_mt_yr  # policy target tracking
+      - natura2000_condition_index  # EU reporting
+  econ:
+    outputs_used:
+      - land_area_agriculture_km2  # economic land value
+  clim:
+    outputs_used:
+      - peat_co2_emission_mt_yr  # carbon balance feedback
+
+# =========================================================================
+# DIRECT DATASET INPUTS
+# Datasets 25-36 from wiring specification
+# =========================================================================
+direct_datasets:
+  # Dataset 25: INSPIRE Land Cover
+  - id: 25
+    name: inspire_land_cover
+    source: PDOK/EEA
+    role: R  # runtime driver
+    provides:
+      - baseline land cover grid
+      - change detection baseline
+    outputs_driven:
+      - land_area_urban_km2
+      - land_area_agriculture_km2
+      - land_area_nature_km2
+      - sealed_surface_fraction
+
+  # Dataset 26: CBS Bodemgebruik (BBG)
+  - id: 26
+    name: cbs_bodemgebruik
+    source: CBS
+    role: C  # calibration
+    provides:
+      - detailed Dutch land use classes
+      - historical trends
+    outputs_driven:
+      - land_area_agriculture_km2
+      - land_area_urban_km2
+
+  # Dataset 27: Natura 2000 Network
+  - id: 27
+    name: natura2000_network
+    source: Rijkswaterstaat/EEA
+    role: R  # runtime
+    provides:
+      - protected area boundaries
+      - habitat types
+    outputs_driven:
+      - land_area_nature_km2
+      - natura2000_condition_index
+
+  # Dataset 28: Natuurnetwerk Nederland (NNN)
+  - id: 28
+    name: nnn_natural_network
+    source: IPO/Provinces
+    role: R  # runtime
+    provides:
+      - ecological corridor mapping
+      - connectivity targets
+    outputs_driven:
+      - nnn_connectivity_index
+
+  # Dataset 29: CLO Nature Indicators
+  - id: 29
+    name: clo_nature_indicators
+    source: PBL/CLO
+    role: V  # validation
+    provides:
+      - biodiversity indices
+      - ecosystem quality trends
+    outputs_driven:
+      - ecosystem_health_index
+
+  # Dataset 30: Naturalis Biodiversity
+  - id: 30
+    name: naturalis_biodiversity
+    source: Naturalis/GBIF
+    role: V  # validation
+    provides:
+      - species observations
+      - red list status
+    outputs_driven:
+      - ecosystem_health_index
+      - natura2000_condition_index
+
+  # Dataset 31: BRO Peat Soils (Veen)
+  - id: 31
+    name: bro_peat_soils
+    source: BRO/PDOK
+    role: R  # runtime
+    provides:
+      - peat extent mapping
+      - peat thickness
+    outputs_driven:
+      - peat_subsidence_mm_yr
+      - peat_co2_emission_mt_yr
+
+  # Dataset 32: Peat Subsidence Monitoring
+  - id: 32
+    name: peat_subsidence_monitoring
+    source: NCG/Deltares
+    role: C  # calibration
+    provides:
+      - InSAR subsidence rates
+      - ground truth measurements
+    outputs_driven:
+      - peat_subsidence_mm_yr
+
+# =========================================================================
+# OUTPUT INDICATORS
+# 9 outputs from wiring specification section D
+# =========================================================================
+provides:
+  # Land use areas
+  - id: land_area_urban_km2
+    description: Total urban/built-up area
+    unit: km2
+    temporal: annual
+    spatial: national/province/municipality
+
+  - id: land_area_agriculture_km2
+    description: Total agricultural land area
+    unit: km2
+    temporal: annual
+    spatial: national/province/municipality
+
+  - id: land_area_nature_km2
+    description: Total nature/protected area
+    unit: km2
+    temporal: annual
+    spatial: national/province/municipality
+
+  # Ecological connectivity
+  - id: nnn_connectivity_index
+    description: Ecological corridor connectivity (0-1)
+    unit: index
+    temporal: annual
+    spatial: province
+
+  # Ecosystem health
+  - id: ecosystem_health_index
+    description: Composite ecosystem quality index
+    unit: index 0-100
+    temporal: annual
+    spatial: national/province
+
+  - id: natura2000_condition_index
+    description: Natura 2000 habitat condition status
+    unit: index 0-1
+    temporal: annual
+    spatial: site-level/national
+
+  # Peatland dynamics
+  - id: peat_subsidence_mm_yr
+    description: Average peat soil subsidence rate
+    unit: mm/yr
+    temporal: annual
+    spatial: peatland-zone/municipality
+
+  - id: peat_co2_emission_mt_yr
+    description: CO2 emissions from peat oxidation
+    unit: Mt CO2/yr
+    temporal: annual
+    spatial: national/province
+
+  # Urban
+  - id: sealed_surface_fraction
+    description: Fraction of sealed/impervious surface
+    unit: fraction 0-1
+    temporal: annual
+    spatial: municipality/1km-grid
+
+data_sources:
+  - inspire_land_cover
+  - cbs_bodemgebruik
+  - natura2000_network
+  - nnn_natural_network
+  - clo_nature_indicators
+  - naturalis_biodiversity
+  - bro_peat_soils
+  - peat_subsidence_monitoring
+
+parameters:
+  land_use:
+    urban_growth_rate: 0.005  # per year
+    agricultural_contraction: 0.003
+    nature_expansion_target: 0.30  # of total area
+  
+  peatland:
+    co2_factor_dry_kg_m2_yr: 25.0
+    co2_factor_wet_kg_m2_yr: 5.0
+    subsidence_rate_dry_mm_yr: 10
+    rewetting_effectiveness: 0.80
+  
+  ecosystems:
+    drought_sensitivity: 0.5
+    temperature_sensitivity: 0.3
+    recovery_time_years: 10
+  
+  urban:
+    heat_island_intensity_base: 2.0  # °C
+    green_cooling_factor: 0.3
+
+spatial:
+  output_grid: "nl_1km"
+  vector_layers:
+    - municipalities
+    - natura2000_sites
+  aggregation_levels:
+    - national
+    - province
+    - municipality
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/peat_co2_factor.md"
+  equations: "src/nlwm/references/equations/land_module_equations.md"

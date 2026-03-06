@@ -1,0 +1,52 @@
+# Climate Law Targets
+name: climate_law_targets
+description: Dutch Climate Law (Klimaatwet) statutory targets
+version: "2024"
+
+source:
+  provider: Government of the Netherlands
+  url: https://www.rijksoverheid.nl/onderwerpen/klimaatverandering/klimaatbeleid
+  law: https://wetten.overheid.nl/BWBR0042394/
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Government of the Netherlands"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [1990, 2050]
+  resolution: targets
+
+targets:
+  2030:
+    ghg_reduction: 55  # percent vs 1990
+    renewable_electricity: 70  # percent
+  2040:
+    ghg_reduction: 70  # percent vs 1990 (indicative)
+  2050:
+    ghg_reduction: 95  # percent vs 1990
+    climate_neutral: true
+
+variables:
+  baseline_1990:
+    description: 1990 GHG emissions baseline
+    units: Mt CO2eq
+  current_emissions:
+    description: Latest annual emissions
+    units: Mt CO2eq
+  reduction_achieved:
+    description: Reduction achieved vs 1990
+    units: percent
+  gap_to_target:
+    description: Gap to next target
+    units: Mt CO2eq
+
+tags:
+  - policy
+  - targets
+  - Klimaatwet
+  - legislation

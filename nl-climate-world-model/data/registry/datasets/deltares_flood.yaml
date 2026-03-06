@@ -1,0 +1,113 @@
+# Deltares Flood Risk Data
+# Dutch flood risk and water safety models
+
+name: deltares_flood
+description: Flood risk maps, water safety assessments, and hydraulic model outputs from Deltares
+version: "2024.1"
+
+source:
+  provider: Deltares / Rijkswaterstaat
+  url: https://www.deltares.nl/
+  data_portal: https://data.4tu.nl/
+  flood_maps: https://www.risicokaart.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Deltares, Rijkswaterstaat"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 100m grid
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2000, 2024]
+  resolution: scenario-based
+  reference_period: "current climate, 2050, 2100"
+
+scenarios:
+  - name: current
+    description: Current climate and sea level
+  - name: 2050_low
+    description: 2050 low emission scenario
+  - name: 2050_high
+    description: 2050 high emission scenario
+  - name: 2100_low
+    description: 2100 low emission scenario
+  - name: 2100_high
+    description: 2100 high emission scenario
+
+variables:
+  flood_depth:
+    long_name: Maximum flood depth
+    standard_name: flood_depth
+    units: m
+    description: Maximum water depth during flood event
+
+  flood_probability:
+    long_name: Annual flood probability
+    standard_name: flood_probability
+    units: 1/year
+    description: Annual exceedance probability
+
+  flood_extent:
+    long_name: Flood extent
+    standard_name: flood_extent
+    units: binary
+    description: Areas that would flood (1) or not (0)
+
+  flow_velocity:
+    long_name: Maximum flow velocity
+    standard_name: flood_velocity
+    units: m/s
+    description: Maximum water flow velocity
+
+  damage_potential:
+    long_name: Flood damage potential
+    standard_name: flood_damage_potential
+    units: EUR/m2
+    description: Potential economic damage per area
+
+  evacuation_time:
+    long_name: Available evacuation time
+    standard_name: evacuation_time
+    units: hours
+    description: Time available for evacuation
+
+  dike_failure_prob:
+    long_name: Dike failure probability
+    standard_name: dike_failure_probability
+    units: 1/year
+    description: Annual probability of dike failure
+
+  protected_area:
+    long_name: Flood-protected area
+    standard_name: protected_area
+    units: km2
+    description: Area protected by flood defenses
+
+processing:
+  download:
+    method: http
+    format: geotiff
+    authentication: none
+  
+  transform:
+    - reproject_to_rd
+    - resample_100m
+    - calculate_risk_indices
+
+quality:
+  completeness: 0.90
+  accuracy: model-based
+  update_frequency: 5-yearly
+  last_updated: "2024-06-01"
+
+tags:
+  - flood
+  - water-safety
+  - risk
+  - deltares
+  - hydraulic-model

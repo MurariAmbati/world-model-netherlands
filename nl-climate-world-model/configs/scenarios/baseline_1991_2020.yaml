@@ -1,0 +1,61 @@
+# Baseline scenario: Historical reference period
+# Uses observed data from 1991-2020 without climate projections
+
+id: baseline_1991_2020
+label: "Historical Baseline (1991-2020)"
+description: |
+  Reference scenario using historical observations.
+  Used for model validation and as baseline for impact attribution.
+
+years:
+  start: 1991
+  end: 2020
+  reference_period:
+    start: 1991
+    end: 2020
+
+climate:
+  mode: "historical"
+  data_source: "era5_single_levels"
+  use_projections: false
+
+sea_level:
+  mode: "historical"
+  reference_year: 1995
+  data_source: "rws_waterdata"
+
+socioeconomic:
+  population:
+    source: "cbs_population_historical"
+  gdp:
+    source: "cbs_economic_historical"
+
+policy:
+  carbon_price:
+    mode: "historical"
+    source: "eu_ets_historical"
+  adaptation_ambition: 0.3
+  mitigation_ambition: 0.3
+
+levers:
+  # Historical policy settings (approximate)
+  peat_rewet_share: 0.05
+  heatwave_plan_effectiveness: 0.3
+  grid_investment_level: 0.4
+  cycling_mode_shift: 0.1
+
+validation:
+  # Expected ranges for key indicators (for regression testing)
+  nl.climate.t_mean:
+    min: 9.0
+    max: 12.0
+  nl.climate.heatwave_days:
+    min: 0
+    max: 20
+  nl.health.heat_excess_deaths:
+    min: 0
+    max: 3000
+
+notes:
+  - "This scenario is used to validate model against historical observations"
+  - "All values should match observed data within uncertainty bounds"

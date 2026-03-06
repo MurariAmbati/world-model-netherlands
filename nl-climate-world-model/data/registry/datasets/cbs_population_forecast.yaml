@@ -1,0 +1,57 @@
+# CBS Population Forecast
+name: cbs_population_forecast
+description: CBS population projections to 2070
+version: "2023"
+
+source:
+  provider: CBS / NIDI
+  url: https://www.cbs.nl/nl-nl/visualisaties/dashboard-bevolking/bevolkingspiramide
+  prognose: https://www.cbs.nl/nl-nl/cijfers/detail/84645NED
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS / NIDI"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/province
+
+temporal:
+  coverage: [2024, 2070]
+  resolution: yearly
+
+scenarios:
+  reference:
+    description: Main/reference scenario
+  high:
+    description: High population growth variant
+  low:
+    description: Low population growth variant
+
+variables:
+  total_population:
+    description: Projected total population
+    units: million
+  age_65_plus:
+    description: Population aged 65+
+    units: million
+  dependency_ratio:
+    description: Old-age dependency ratio
+    units: percent
+  working_age:
+    description: Working-age population (15-64)
+    units: million
+  life_expectancy:
+    description: Life expectancy at birth
+    units: years
+  fertility_rate:
+    description: Total fertility rate
+    units: children/woman
+
+tags:
+  - population
+  - forecast
+  - demographics
+  - aging
+  - CBS

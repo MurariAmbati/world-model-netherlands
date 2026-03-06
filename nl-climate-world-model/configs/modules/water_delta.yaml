@@ -1,0 +1,319 @@
+# Water & Delta Module Configuration
+# Combines: SEA, RIV, POLD, GW, FLOODDEF submodules
+
+module: water_delta
+id: water
+version: "1.0.0"
+description: |
+  Comprehensive water system module for the Dutch delta, comprising:
+  - SEA: Sea level rise and coastal hazards
+  - RIV: River discharge and flood probabilities
+  - POLD: Polder water management and pumping
+  - GW: Groundwater levels and recharge
+  - FLOODDEF: Flood defence infrastructure and risk
+
+enabled: true
+order: 1  # Layer 1 modules
+
+# =============================================================================
+# SUBMODULES
+# =============================================================================
+submodules:
+  sea:
+    id: sea
+    name: Sea Level & Coastal
+    enabled: true
+  riv:
+    id: riv
+    name: Rivers & Delta
+    enabled: true
+  pold:
+    id: pold
+    name: Polders & Canals
+    enabled: true
+  gw:
+    id: gw
+    name: Groundwater
+    enabled: true
+  flooddef:
+    id: flooddef
+    name: Flood Defence
+    enabled: true
+
+# =============================================================================
+# UPSTREAM MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: clim
+    inputs:
+      - nl.climate.precip_total
+      - nl.climate.drought_index
+      - nl.climate.heavy_rain_events
+      - nl.climate.scenario_multipliers
+
+downstream_consumers:
+  - module: agri
+    uses: [nl.polder.freshwater_storage_index, nl.gw.abstraction_stress_index]
+  - module: built
+    uses: [nl.polder.local_pluvial_flood_index, nl.gw.too_high_days]
+  - module: energy
+    uses: [nl.polder.pump_energy_mwh, nl.river.cooling_water_constraint_days]
+  - module: trans
+    uses: [nl.river.shipping_constraint_index]
+  - module: health
+    uses: [nl.flooddef.people_exposed, nl.flooddef.flood_prob_by_ring]
+  - module: econ
+    uses: [nl.flooddef.expected_annual_damage_eur, nl.river.shipping_constraint_index]
+  - module: gov
+    uses: [nl.flooddef.adaptation_gap_index, nl.sea.slr_cm]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  # SEA submodule
+  - id: rws_waterdata
+    number: 11
+    role: [R, C]
+    submodule: [sea, riv]
+    variables: [water_level, tide, discharge]
+  - id: rws_coastal_extremes
+    number: 22
+    role: [R, C]
+    submodule: [sea]
+    variables: [extreme_levels]
+  - id: delta_slr_projections
+    number: 23
+    role: [P, R]
+    submodule: [sea]
+    variables: [slr_by_scenario]
+  - id: emodnet_bathymetry
+    number: 24
+    role: [C, V]
+    submodule: [sea]
+    
+  # RIV submodule
+  - id: liwo_flood
+    number: 12
+    role: [R, C]
+    submodule: [riv, flooddef]
+    variables: [flood_scenarios, depth, extent]
+  - id: basisinfo_overstromingen
+    number: 13
+    role: [R, C]
+    submodule: [flooddef]
+    variables: [damage, fatalities, exposure]
+  - id: nhi_hydrology
+    number: 14
+    role: [C, R]
+    submodule: [riv, pold, gw]
+    variables: [runoff, routing, gw_model]
+    
+  # POLD submodule
+  - id: pdok_ahn
+    number: 15
+    role: [R]
+    submodule: [pold]
+    variables: [elevation, dtm]
+  - id: hydamo
+    number: 16
+    role: [R, C]
+    submodule: [pold]
+    variables: [structures, pump_capacity]
+  - id: pdok_hydrology
+    number: 17
+    role: [R]
+    submodule: [pold]
+    variables: [canals, waterbodies]
+    
+  # GW submodule
+  - id: bro_gld
+    number: 18
+    role: [R, C]
+    submodule: [gw]
+    variables: [gw_level, timeseries]
+  - id: tno_regis
+    number: 19
+    role: [C]
+    submodule: [gw]
+    variables: [aquifer_properties]
+  - id: tno_geotop
+    number: 20
+    role: [C]
+    submodule: [gw]
+    variables: [lithology, permeability]
+  - id: groundwater_flood_risk
+    number: 21
+    role: [R, V]
+    submodule: [gw]
+    variables: [mhg, glg]
+
+# =============================================================================
+# OUTPUT INDICATORS BY SUBMODULE
+# =============================================================================
+provides:
+  # SEA outputs
+  - id: nl.sea.slr_cm
+    submodule: sea
+    type: scalar
+    units: cm
+    description: Sea level rise vs reference
+  - id: nl.coast.extreme_level_by_returnperiod
+    submodule: sea
+    type: table
+    units: m+NAP
+    description: Extreme water level by return period
+  - id: nl.coast.overtopping_prob_by_ring
+    submodule: sea
+    type: table
+    units: probability
+    description: Dike overtopping probability
+  - id: nl.coast.salinity_intrusion_index
+    submodule: sea
+    type: grid
+    units: index
+    description: Salinity intrusion severity
+    
+  # RIV outputs
+  - id: nl.river.q_mean_by_river
+    submodule: riv
+    type: table
+    units: m³/s
+    description: Mean annual discharge
+  - id: nl.river.q_high_index
+    submodule: riv
+    type: table
+    units: index
+    description: High flow index (Q10)
+  - id: nl.river.q_low_index
+    submodule: riv
+    type: table
+    units: index
+    description: Low flow index (Q90)
+  - id: nl.river.low_flow_days
+    submodule: riv
+    type: table
+    units: days/year
+    description: Days below critical flow
+  - id: nl.river.flood_prob_by_region
+    submodule: riv
+    type: table
+    units: probability
+    description: Annual flood probability
+  - id: nl.river.shipping_constraint_index
+    submodule: riv
+    type: table
+    units: index
+    description: Low water shipping constraints
+  - id: nl.river.cooling_water_constraint_days
+    submodule: riv
+    type: table
+    units: days/year
+    description: Power plant cooling restrictions
+    
+  # POLD outputs
+  - id: nl.polder.water_level_exceed_days
+    submodule: pold
+    type: grid
+    units: days/year
+    description: Days above target level
+  - id: nl.polder.local_pluvial_flood_index
+    submodule: pold
+    type: grid
+    units: index
+    description: Pluvial flood severity
+  - id: nl.polder.pump_energy_mwh
+    submodule: pold
+    type: table
+    units: MWh/year
+    description: Pumping energy by waterboard
+  - id: nl.polder.freshwater_storage_index
+    submodule: pold
+    type: table
+    units: index
+    description: Freshwater availability
+    
+  # GW outputs
+  - id: nl.gw.depth_mean_by_zone
+    submodule: gw
+    type: table
+    units: m
+    description: Mean GW depth by zone
+  - id: nl.gw.too_high_days
+    submodule: gw
+    type: grid
+    units: days/year
+    description: Days GW above critical
+  - id: nl.gw.too_low_days
+    submodule: gw
+    type: grid
+    units: days/year
+    description: Days GW below critical
+  - id: nl.gw.recharge_index
+    submodule: gw
+    type: grid
+    units: index
+    description: GW recharge indicator
+  - id: nl.gw.abstraction_stress_index
+    submodule: gw
+    type: table
+    units: index
+    description: Abstraction vs sustainable yield
+    
+  # FLOODDEF outputs
+  - id: nl.flooddef.protection_score_by_ring
+    submodule: flooddef
+    type: table
+    units: score
+    description: Protection standard score
+  - id: nl.flooddef.flood_prob_by_ring
+    submodule: flooddef
+    type: table
+    units: probability
+    description: Annual flood probability
+  - id: nl.flooddef.people_exposed
+    submodule: flooddef
+    type: table
+    units: persons
+    description: Population at risk
+  - id: nl.flooddef.expected_annual_damage_eur
+    submodule: flooddef
+    type: table
+    units: EUR/year
+    description: Expected annual damage
+  - id: nl.flooddef.adaptation_gap_index
+    submodule: flooddef
+    type: table
+    units: index
+    description: Gap to required protection
+  
+  # Water management
+  management:
+    polder_pump_efficiency: 0.85
+    reservoir_capacity_mm: 50
+
+# Spatial settings
+spatial:
+  output_grid: "nl_1km"
+  vector_layers:
+    - dike_rings
+    - waterboards
+    - river_basins
+  aggregation_levels:
+    - national
+    - waterboard
+    - dike_ring
+    - catchment
+
+# Coupling
+coupling:
+  ribasim_enabled: false  # Set true when Ribasim is integrated
+  modflow_enabled: false  # Set true when MODFLOW is integrated
+
+# Documentation
+documentation:
+  assumptions: "src/nlwm/references/assumptions/flood_fragility_curve.md"
+  equations: "src/nlwm/references/equations/water_module_equations.md"
+  references:
+    - "deltares_flood_risk_2020"
+    - "knmi_sea_level_2023"

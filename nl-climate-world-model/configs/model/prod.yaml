@@ -1,0 +1,74 @@
+# Production configuration
+# Full model run with all data and extended time horizons
+
+extends: base.yaml
+
+model:
+  mode: "production"
+  description: "Full production run with complete data"
+
+# Full time horizon
+time:
+  timestep: "year"
+  simulation:
+    start: 1991
+    end: 2100
+
+# Full data sources
+data:
+  use_samples: false
+  verify_checksums: true
+  cache_processed: true
+
+# Full spatial resolution
+spatial:
+  grid_resolution_km: 1
+  admin_levels:
+    - country
+    - province
+    - municipality
+    - waterboard
+    - dike_ring
+
+# All modules enabled
+modules:
+  enabled:
+    - climate_atmosphere
+    - water_delta
+    - land_use_ecosystems
+    - energy
+    - transport
+    - built_environment
+    - agri_food
+    - industry_economy
+    - health_social
+    - governance_finance
+  skip_validation: false
+  use_simple_models: false
+
+# Full output
+output:
+  save_intermediate: true
+  save_grids: true
+  formats:
+    tables: "parquet"
+    grids: "zarr"
+    vectors: "gpkg"
+  create_csv_copies: true
+
+# Performance
+performance:
+  max_workers: -1  # use all cores
+  chunk_size: 1000
+  use_dask: true
+
+# Validation
+validation:
+  run_baseline_checks: true
+  check_conservation_laws: true
+  generate_diagnostics: true
+
+# Logging
+logging:
+  level: "INFO"
+  file: "outputs/runs/{run_id}/run.log"

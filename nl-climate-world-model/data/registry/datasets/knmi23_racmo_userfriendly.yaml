@@ -1,0 +1,179 @@
+# KNMI'23 Climate Scenarios - RACMO User-Friendly Data
+
+id: knmi23_racmo_userfriendly
+title: "KNMI'23 Climate Scenarios - User-Friendly Dataset"
+description: |
+  Preprocessed climate scenario data from KNMI'23, providing change factors
+  and multipliers for key climate variables under different scenarios
+  (GL, GH, WL, WH) for the Netherlands.
+
+provider:
+  name: "KNMI (Royal Netherlands Meteorological Institute)"
+  url: "https://www.knmi.nl/"
+
+source_url: "https://www.knmi.nl/klimaatscenarios/data"
+
+license_id: "knmi_open"
+
+access:
+  type: "direct_download"
+  auth: null
+  requires_account: false
+
+citation:
+  bibtex_key: "knmi_klimaatscenarios_2023"
+  text: |
+    KNMI (2023). KNMI'23 klimaatscenario's voor Nederland.
+    Koninklijk Nederlands Meteorologisch Instituut.
+    https://www.knmi.nl/klimaatscenarios
+
+spatial:
+  crs: "EPSG:4326"
+  resolution: "variable"
+  extent:
+    nl:
+      west: 3.37
+      east: 7.21
+      south: 50.75
+      north: 53.47
+  regions:
+    - "national"
+    - "coastal"
+    - "inland"
+
+temporal:
+  reference_period:
+    start: 1991
+    end: 2020
+  target_periods:
+    - 2050
+    - 2100
+  scenarios:
+    - "GL"  # Gematigd/Laag (Moderate warming, low precipitation change)
+    - "GH"  # Gematigd/Hoog (Moderate warming, high precipitation change)
+    - "WL"  # Warm/Laag (High warming, low precipitation change)
+    - "WH"  # Warm/Hoog (High warming, high precipitation change)
+
+variables:
+  - id: "delta_t_annual"
+    description: "Annual mean temperature change"
+    units: "K"
+    
+  - id: "delta_t_summer"
+    description: "Summer mean temperature change (JJA)"
+    units: "K"
+    
+  - id: "delta_t_winter"
+    description: "Winter mean temperature change (DJF)"
+    units: "K"
+    
+  - id: "precip_annual_change"
+    description: "Annual precipitation change factor"
+    units: "1"
+    
+  - id: "precip_summer_change"
+    description: "Summer precipitation change factor"
+    units: "1"
+    
+  - id: "precip_winter_change"
+    description: "Winter precipitation change factor"
+    units: "1"
+    
+  - id: "extreme_precip_change"
+    description: "Extreme precipitation (99th percentile) change factor"
+    units: "1"
+    
+  - id: "heatwave_frequency_mult"
+    description: "Heatwave frequency multiplier"
+    units: "1"
+    
+  - id: "drought_frequency_mult"
+    description: "Drought frequency multiplier"
+    units: "1"
+
+# Pre-computed scenario values
+scenario_values:
+  GL:
+    "2050":
+      delta_t_annual: 1.0
+      delta_t_summer: 1.1
+      delta_t_winter: 0.9
+      precip_winter_change: 0.04
+      precip_summer_change: -0.02
+      extreme_precip_change: 0.06
+    "2100":
+      delta_t_annual: 1.4
+      delta_t_summer: 1.6
+      delta_t_winter: 1.2
+      precip_winter_change: 0.07
+      precip_summer_change: -0.05
+      extreme_precip_change: 0.10
+  
+  GH:
+    "2050":
+      delta_t_annual: 1.4
+      delta_t_summer: 1.6
+      delta_t_winter: 1.2
+      precip_winter_change: 0.08
+      precip_summer_change: -0.03
+      extreme_precip_change: 0.12
+    "2100":
+      delta_t_annual: 2.3
+      delta_t_summer: 2.7
+      delta_t_winter: 1.9
+      precip_winter_change: 0.14
+      precip_summer_change: -0.08
+      extreme_precip_change: 0.22
+  
+  WL:
+    "2050":
+      delta_t_annual: 1.7
+      delta_t_summer: 2.0
+      delta_t_winter: 1.4
+      precip_winter_change: 0.06
+      precip_summer_change: -0.12
+      extreme_precip_change: 0.08
+    "2100":
+      delta_t_annual: 3.2
+      delta_t_summer: 3.9
+      delta_t_winter: 2.5
+      precip_winter_change: 0.11
+      precip_summer_change: -0.22
+      extreme_precip_change: 0.15
+  
+  WH:
+    "2050":
+      delta_t_annual: 2.0
+      delta_t_summer: 2.4
+      delta_t_winter: 1.6
+      precip_winter_change: 0.10
+      precip_summer_change: -0.10
+      extreme_precip_change: 0.20
+    "2100":
+      delta_t_annual: 3.6
+      delta_t_summer: 4.5
+      delta_t_winter: 2.8
+      precip_winter_change: 0.18
+      precip_summer_change: -0.25
+      extreme_precip_change: 0.35
+
+processing:
+  raw_assets:
+    - kind: "xlsx"
+      path: "data/raw/knmi23/KNMI23_scenario_tables.xlsx"
+      
+  processed_assets:
+    - kind: "parquet"
+      path: "data/processed/climate/knmi23_multipliers.parquet"
+
+quality:
+  checks:
+    - name: "scenario_consistency"
+      description: "All four scenarios present"
+    - name: "physical_bounds"
+      description: "Values within physical limits"
+
+notes:
+  - "GL and WL are based on lower global emissions pathways"
+  - "GH and WH include stronger west European circulation patterns"
+  - "Interpolation between 2050 and 2100 is approximately linear"

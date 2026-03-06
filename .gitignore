@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.so
+.venv/
+venv/
+env/
+
+# Node
+node_modules/
+.next/
+out/
+.turbo/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data (large files)
+data/raw/
+data/processed/
+*.parquet
+*.nc
+*.tif
+*.geotiff
+*.shp
+*.dbf
+*.shx
+*.prj
+
+# Env
+.env
+.env.local
+.env*.local
+
+# Misc
+*.log
+.pytest_cache/
+.coverage
+htmlcov/

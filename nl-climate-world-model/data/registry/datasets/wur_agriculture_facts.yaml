@@ -1,0 +1,55 @@
+# WUR Agriculture Facts and Figures
+name: wur_agriculture_facts
+description: WUR Agricultural facts and figures for the Netherlands
+version: "2023"
+
+source:
+  provider: Wageningen University & Research
+  url: https://www.agrimatie.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Wageningen Economic Research"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/sector
+
+temporal:
+  coverage: [2000, 2023]
+  resolution: yearly
+
+variables:
+  agricultural_gdp:
+    description: Agricultural sector GDP contribution
+    units: billion EUR
+  agricultural_employment:
+    description: Agricultural employment
+    units: FTE
+  exports:
+    description: Agricultural exports value
+    units: billion EUR
+  imports:
+    description: Agricultural imports value
+    units: billion EUR
+  trade_balance:
+    description: Agricultural trade balance
+    units: billion EUR
+  food_security:
+    description: Self-sufficiency ratios by product
+    units: percent
+
+sectors:
+  - arable
+  - dairy
+  - intensive_livestock
+  - horticulture
+  - greenhouse
+  - organic
+
+tags:
+  - agriculture
+  - WUR
+  - economics
+  - Agrimatie

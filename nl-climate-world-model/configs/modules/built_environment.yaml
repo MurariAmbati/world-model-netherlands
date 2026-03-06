@@ -1,0 +1,173 @@
+# Built Environment & Urban Planning Module Configuration (BUILT)
+# Layer 2 module
+
+module: built_environment
+id: built
+version: "1.0.0"
+description: |
+  Building stock, urban fabric, climate vulnerability, and resilience.
+  Computes heat/flood vulnerability indices and infrastructure risk.
+
+enabled: true
+order: 2
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: gw
+    inputs: [nl.gw.too_high_days]
+  - module: pold
+    inputs: [nl.polder.local_pluvial_flood_index]
+  - module: clim
+    inputs: [nl.climate.heatwave_days, nl.climate.tropical_nights, nl.climate.heavy_rain_events]
+
+downstream_consumers:
+  - module: health
+    uses: [nl.urban.heat_vulnerability_index, nl.urban.pluvial_vulnerability_index]
+  - module: energy
+    uses: [nl.buildings.stock_metrics]
+  - module: gov
+    uses: [nl.resilience.heat_resilience_index, nl.resilience.pluvial_resilience_index]
+  - module: econ
+    uses: [nl.buildings.stock_metrics, nl.buildings.foundation_risk_index]
+  - module: flooddef
+    uses: [nl.buildings.stock_metrics]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  - id: kadaster_bag
+    number: 27
+    role: [R]
+    variables: [buildings, addresses, functions]
+  - id: bag_3d
+    number: 28
+    role: [R, C]
+    variables: [heights, volumes, roof_type]
+  - id: bgt
+    number: 29
+    role: [R]
+    variables: [topography, surfaces]
+  - id: brt
+    number: 30
+    role: [C, V]
+    variables: [topography]
+  - id: cbs_vierkant
+    number: 37
+    role: [R]
+    variables: [population, socioeconomic]
+  - id: klimaateffectatlas
+    number: 38
+    role: [V, C]
+    variables: [heat, drought, flood]
+  - id: pdok_ror
+    number: 39
+    role: [R]
+    variables: [flood_risk_zones]
+  - id: foundation_problems
+    number: 40
+    role: [R, C]
+    variables: [risk_areas]
+  - id: tudelft_uhi
+    number: 41
+    role: [R, C]
+    variables: [uhi_max]
+  - id: tudelft_svf
+    number: 42
+    role: [R, C]
+    variables: [sky_view_factor]
+  - id: inspire_utilities
+    number: 43
+    role: [C, R]
+    variables: [sewer, water_network]
+  - id: pdok_luchtfoto
+    number: 44
+    role: [V, R]
+    variables: [imagery]
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.buildings.stock_metrics
+    type: table
+    units: various
+    description: Building count, floor area, age, height
+  - id: nl.urban.green_frac
+    type: grid
+    units: fraction
+    description: Green space fraction
+  - id: nl.urban.blue_frac
+    type: grid
+    units: fraction
+    description: Water surface fraction
+  - id: nl.urban.impervious_frac
+    type: grid
+    units: fraction
+    description: Impervious fraction
+  - id: nl.urban.heat_vulnerability_index
+    type: grid
+    units: index
+    description: Urban heat vulnerability
+  - id: nl.urban.pluvial_vulnerability_index
+    type: grid
+    units: index
+    description: Pluvial flood vulnerability
+  - id: nl.buildings.flood_vulnerability_index
+    type: grid
+    units: index
+    description: Building flood vulnerability
+  - id: nl.buildings.foundation_risk_index
+    type: grid
+    units: index
+    description: Foundation damage risk
+  - id: nl.criticalinfra.risk_index
+    type: table
+    units: index
+    description: Critical infrastructure risk
+  - id: nl.resilience.heat_resilience_index
+    type: table
+    units: index
+    description: Heat adaptation measures
+  - id: nl.resilience.pluvial_resilience_index
+    type: table
+    units: index
+    description: Pluvial adaptation
+  - id: nl.resilience.flood_resilience_index
+    type: table
+    units: index
+    description: Flood adaptation
+
+parameters:
+  stock:
+    new_construction_rate: 0.01
+    demolition_rate: 0.002
+    vacancy_rate: 0.02
+  
+  retrofit:
+    baseline_rate: 0.02
+    policy_acceleration: 1.5
+    cost_eur_m2: 250
+  
+  vulnerability:
+    heat_threshold_age: 1990
+    flood_damage_function: "huizinga_2017"
+    critical_indoor_temp: 28.0
+  
+  energy:
+    heating_improvement_rate: 0.02
+    heat_pump_target_2030: 0.20
+    heat_pump_target_2050: 0.80
+
+spatial:
+  output_grid: "nl_100m"
+  aggregation_levels:
+    - national
+    - province
+    - municipality
+    - neighborhood
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/building_vulnerability.md"

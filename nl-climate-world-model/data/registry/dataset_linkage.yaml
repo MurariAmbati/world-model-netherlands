@@ -1,0 +1,735 @@
+# Dataset-to-Module Linkage Index
+# Maps all 76+ datasets to their consuming modules with role codes
+# Role: R=runtime driver, C=calibration, V=validation, P=policy/scenario
+
+metadata:
+  version: "1.0.0"
+  description: Complete dataset linkage to modules
+  total_datasets: 83
+
+# =============================================================================
+# CLIMATE & ATMOSPHERE DATASETS (1-7)
+# =============================================================================
+climate_atmosphere_datasets:
+  era5_single_levels:
+    dataset_id: era5_single_levels
+    number: 1
+    role: [R, C]
+    modules: [clim]
+    outputs_driven:
+      - nl.climate.t_mean
+      - nl.climate.precip_total
+      - nl.climate.heatwave_days
+      - nl.climate.rx1day
+      - nl.climate.rx5day
+      - nl.climate.windiness_index
+      - nl.climate.stagnation_days
+    cascade_to: [water, agri, health, air]
+    
+  era5_land:
+    dataset_id: era5_land
+    number: 2
+    role: [R, C]
+    modules: [clim]
+    outputs_driven:
+      - nl.climate.drought_index
+    notes: Improves land moisture/evaporation proxies
+    cascade_to: [water, agri, gw]
+    
+  worldbank_climate_nl:
+    dataset_id: worldbank_climate_nl
+    number: 3
+    role: [V, C]
+    modules: [clim]
+    outputs_driven: []
+    notes: Benchmark for trend validation
+    
+  knmi23_racmo_userfriendly:
+    dataset_id: knmi23_racmo_userfriendly
+    number: 4
+    role: [P, R]
+    modules: [clim]
+    outputs_driven:
+      - nl.climate.scenario_multipliers
+    notes: Scenario deltas for all climate indices
+    cascade_to: [all_downstream]
+    
+  knmi23_scenarios_tables:
+    dataset_id: knmi23_scenarios_tables
+    number: 5
+    role: [P, C]
+    modules: [clim]
+    outputs_driven: []
+    notes: Calibration of multipliers and extreme definitions
+    
+  era5_daily_stats:
+    dataset_id: era5_daily_stats
+    number: 6
+    role: [R, C]
+    modules: [clim]
+    outputs_driven:
+      - nl.climate.heavy_rain_events
+      - nl.climate.tropical_nights
+    notes: Faster baseline index computation
+    
+  knmi_extreme_stats:
+    dataset_id: knmi_extreme_stats
+    number: 7
+    role: [R, V]
+    modules: [clim]
+    outputs_driven:
+      - nl.climate.rx1day
+      - nl.climate.heatwave_days
+    notes: Baseline extreme value distributions
+
+# =============================================================================
+# AIR QUALITY DATASETS (8-10)
+# =============================================================================
+air_quality_datasets:
+  lotos_euros_aq:
+    dataset_id: lotos_euros_aq
+    number: 8
+    role: [R, C, V]
+    modules: [air]
+    outputs_driven:
+      - nl.air.no2_urban
+      - nl.air.pm25_urban
+    notes: Baseline NO2/PM/O3 fields for NL
+    
+  cams_europe_aq:
+    dataset_id: cams_europe_aq
+    number: 9
+    role: [R, V]
+    modules: [air]
+    outputs_driven:
+      - nl.air.pm25_urban
+      - nl.air.o3_summer
+    notes: Historical AQ baseline and spatial gradients
+    
+  cams_aq_forecast:
+    dataset_id: cams_aq_forecast
+    number: 10
+    role: [V, R]
+    modules: [air]
+    outputs_driven:
+      - nl.air.alert_days
+    notes: Validation and nowcast support
+
+# =============================================================================
+# WATER / DELTA / COAST / GROUNDWATER DATASETS (11-24)
+# =============================================================================
+water_datasets:
+  rws_waterdata:
+    dataset_id: rws_waterdata
+    number: 11
+    role: [R, C]
+    modules: [sea, riv]
+    outputs_driven:
+      - nl.coast.extreme_level_by_returnperiod
+      - nl.river.q_mean_by_river
+      - nl.river.q_low_index
+      - nl.river.q_high_index
+      - nl.river.shipping_constraint_index
+      - nl.river.cooling_water_constraint_days
+      
+  liwo_flood:
+    dataset_id: liwo_flood
+    number: 12
+    role: [R, C]
+    modules: [riv, flooddef]
+    outputs_driven:
+      - nl.river.flood_prob_by_region
+      - nl.flooddef.flood_prob_by_ring
+      - nl.flooddef.expected_annual_damage_eur
+      
+  basisinfo_overstromingen:
+    dataset_id: basisinfo_overstromingen
+    number: 13
+    role: [R, C]
+    modules: [flooddef]
+    outputs_driven:
+      - nl.flooddef.people_exposed
+      - nl.flooddef.expected_annual_damage_eur
+      
+  nhi_hydrology:
+    dataset_id: nhi_hydrology
+    number: 14
+    role: [C, R]
+    modules: [riv, pold, gw]
+    outputs_driven:
+      - nl.river.low_flow_days
+      - nl.polder.freshwater_storage_index
+      - nl.gw.recharge_index
+    notes: Calibrates hydrology response
+    
+  pdok_ahn:
+    dataset_id: pdok_ahn
+    number: 15
+    role: [R]
+    modules: [pold, built]
+    outputs_driven:
+      - nl.polder.local_pluvial_flood_index
+      - nl.buildings.flood_vulnerability_index
+      
+  hydamo:
+    dataset_id: hydamo
+    number: 16
+    role: [R, C]
+    modules: [pold]
+    outputs_driven:
+      - nl.polder.pump_energy_mwh
+      - nl.polder.water_level_exceed_days
+    notes: Water network topology and structures
+    
+  pdok_hydrology:
+    dataset_id: pdok_hydrology
+    number: 17
+    role: [R]
+    modules: [pold]
+    outputs_driven:
+      - nl.polder.freshwater_storage_index
+    notes: Canals/waterbodies context
+    
+  bro_gld:
+    dataset_id: bro_gld
+    number: 18
+    role: [R, C]
+    modules: [gw]
+    outputs_driven:
+      - nl.gw.depth_mean_by_zone
+      - nl.gw.too_high_days
+      - nl.gw.too_low_days
+      
+  tno_regis:
+    dataset_id: tno_regis
+    number: 19
+    role: [C]
+    modules: [gw]
+    outputs_driven:
+      - nl.gw.recharge_index
+      - nl.gw.abstraction_stress_index
+    notes: Hydrogeologic parameters
+    
+  tno_geotop:
+    dataset_id: tno_geotop
+    number: 20
+    role: [C]
+    modules: [gw, land]
+    outputs_driven:
+      - nl.land.area_peat_ha
+      - nl.peat.subsidence_mm
+    notes: Soil/peat mapping support
+    
+  groundwater_flood_risk:
+    dataset_id: groundwater_flood_risk
+    number: 21
+    role: [R, V]
+    modules: [gw, built]
+    outputs_driven:
+      - nl.buildings.foundation_risk_index
+      - nl.gw.too_high_days
+      
+  rws_coastal_extremes:
+    dataset_id: rws_coastal_extremes
+    number: 22
+    role: [R, C]
+    modules: [sea, flooddef]
+    outputs_driven:
+      - nl.coast.extreme_level_by_returnperiod
+      - nl.coast.overtopping_prob_by_ring
+      
+  delta_slr_projections:
+    dataset_id: delta_slr_projections
+    number: 23
+    role: [P, R]
+    modules: [sea]
+    outputs_driven:
+      - nl.sea.slr_cm
+      - nl.coast.salinity_intrusion_index
+      
+  emodnet_bathymetry:
+    dataset_id: emodnet_bathymetry
+    number: 24
+    role: [C, V]
+    modules: [sea]
+    outputs_driven: []
+    notes: Context for surge/salinity sensitivity
+
+# =============================================================================
+# LAND USE & ECOSYSTEMS DATASETS (25-36)
+# =============================================================================
+land_use_datasets:
+  inspire_land_use:
+    dataset_id: inspire_land_use
+    number: 25
+    role: [R]
+    modules: [land]
+    outputs_driven:
+      - nl.land.area_urban_ha
+      - nl.land.area_agri_ha
+      - nl.land.area_nature_ha
+      - nl.land.sealed_fraction
+      
+  cbs_bbg:
+    dataset_id: cbs_bbg
+    number: 26
+    role: [C, V]
+    modules: [land, econ]
+    outputs_driven: []
+    notes: Land conversion rate calibration
+    
+  kadaster_bag:
+    dataset_id: kadaster_bag
+    number: 27
+    role: [R]
+    modules: [built]
+    outputs_driven:
+      - nl.buildings.stock_metrics
+      
+  bag_3d:
+    dataset_id: bag_3d
+    number: 28
+    role: [R, C]
+    modules: [built]
+    outputs_driven:
+      - nl.urban.heat_vulnerability_index
+    notes: Heights and roof form proxies
+    
+  bgt:
+    dataset_id: bgt
+    number: 29
+    role: [R]
+    modules: [built, land]
+    outputs_driven:
+      - nl.urban.green_frac
+      - nl.urban.blue_frac
+      - nl.urban.impervious_frac
+      
+  brt:
+    dataset_id: brt
+    number: 30
+    role: [C, V]
+    modules: [built, land]
+    outputs_driven: []
+    notes: Regional context validation
+    
+  natura2000:
+    dataset_id: natura2000
+    number: 31
+    role: [R]
+    modules: [land]
+    outputs_driven:
+      - nl.land.area_nature_ha
+      - nl.land.ecosystem_health_index
+      
+  nnn:
+    dataset_id: nnn
+    number: 32
+    role: [R]
+    modules: [land]
+    outputs_driven:
+      - nl.land.connectivity_index
+      
+  clo_nature:
+    dataset_id: clo_nature
+    number: 33
+    role: [V, C]
+    modules: [land]
+    outputs_driven:
+      - nl.land.ecosystem_health_index
+      
+  naturalis_biodiversity:
+    dataset_id: naturalis_biodiversity
+    number: 34
+    role: [V, R]
+    modules: [land]
+    outputs_driven:
+      - nl.land.ecosystem_health_index
+      
+  bro_peat:
+    dataset_id: bro_peat
+    number: 35
+    role: [R, C]
+    modules: [land, gw]
+    outputs_driven:
+      - nl.land.area_peat_ha
+      - nl.peat.subsidence_mm
+      
+  peat_subsidence_monitoring:
+    dataset_id: peat_subsidence_monitoring
+    number: 36
+    role: [C, V]
+    modules: [land]
+    outputs_driven:
+      - nl.peat.subsidence_mm
+      - nl.peat.co2_emissions_t
+
+# =============================================================================
+# BUILT ENVIRONMENT DATASETS (37-44)
+# =============================================================================
+built_environment_datasets:
+  cbs_vierkant:
+    dataset_id: cbs_vierkant
+    number: 37
+    role: [R]
+    modules: [built, health]
+    outputs_driven:
+      - nl.demo.svi_base
+      - nl.urban.heat_vulnerability_index
+      - nl.urban.pluvial_vulnerability_index
+      
+  klimaateffectatlas:
+    dataset_id: klimaateffectatlas
+    number: 38
+    role: [V, C]
+    modules: [built, water, health]
+    outputs_driven: []
+    notes: Validate/calibrate hazard layers
+    
+  pdok_ror:
+    dataset_id: pdok_ror
+    number: 39
+    role: [R]
+    modules: [built, flooddef]
+    outputs_driven:
+      - nl.buildings.flood_vulnerability_index
+      
+  foundation_problems:
+    dataset_id: foundation_problems
+    number: 40
+    role: [R, C]
+    modules: [built, gw]
+    outputs_driven:
+      - nl.buildings.foundation_risk_index
+      
+  tudelft_uhi:
+    dataset_id: tudelft_uhi
+    number: 41
+    role: [R, C]
+    modules: [built, health]
+    outputs_driven:
+      - nl.urban.heat_vulnerability_index
+      
+  tudelft_svf:
+    dataset_id: tudelft_svf
+    number: 42
+    role: [R, C]
+    modules: [built]
+    outputs_driven:
+      - nl.urban.heat_vulnerability_index
+    notes: Morphology/ventilation proxy
+    
+  inspire_utilities:
+    dataset_id: inspire_utilities
+    number: 43
+    role: [C, R]
+    modules: [built, pold]
+    outputs_driven:
+      - nl.urban.pluvial_vulnerability_index
+      - nl.criticalinfra.risk_index
+      
+  pdok_luchtfoto:
+    dataset_id: pdok_luchtfoto
+    number: 44
+    role: [V, R]
+    modules: [built]
+    outputs_driven: []
+    notes: QA for green roofs/imperviousness
+
+# =============================================================================
+# ENERGY SYSTEM DATASETS (45-52)
+# =============================================================================
+energy_datasets:
+  cbs_energy_balance:
+    dataset_id: cbs_energy_balance
+    number: 45
+    role: [R]
+    modules: [energy]
+    outputs_driven:
+      - nl.energy.final_demand_pj_by_sector
+      - nl.energy.co2_power_mt
+      
+  cbs_electricity_balance:
+    dataset_id: cbs_electricity_balance
+    number: 46
+    role: [R]
+    modules: [energy]
+    outputs_driven:
+      - nl.energy.electricity_demand_twh
+      - nl.energy.electricity_generation_twh_by_tech
+      
+  pbl_kev:
+    dataset_id: pbl_kev
+    number: 47
+    role: [P, C]
+    modules: [energy, econ]
+    outputs_driven:
+      - nl.energy.renewables_share
+    notes: Policy trajectory calibration to 2030
+    
+  necp_data:
+    dataset_id: necp_data
+    number: 48
+    role: [P]
+    modules: [energy, gov]
+    outputs_driven:
+      - nl.policy.target_gap_index
+      
+  npe_2050:
+    dataset_id: npe_2050
+    number: 49
+    role: [P]
+    modules: [energy]
+    outputs_driven:
+      - nl.energy.investment_index
+    notes: Long-run structure assumptions
+    
+  tennet_grid:
+    dataset_id: tennet_grid
+    number: 50
+    role: [R, C]
+    modules: [energy]
+    outputs_driven:
+      - nl.energy.grid_congestion_index
+      
+  nam_gas_storage:
+    dataset_id: nam_gas_storage
+    number: 51
+    role: [R, C]
+    modules: [energy, gov]
+    outputs_driven:
+      - nl.energy.gas_storage_days
+      
+  jrc_heat_pump:
+    dataset_id: jrc_heat_pump
+    number: 52
+    role: [C, P]
+    modules: [energy, built]
+    outputs_driven:
+      - nl.energy.heat_tech_shares
+
+# =============================================================================
+# TRANSPORT & MOBILITY DATASETS (53-60)
+# =============================================================================
+transport_datasets:
+  cbs_odin:
+    dataset_id: cbs_odin
+    number: 53
+    role: [R]
+    modules: [trans, health]
+    outputs_driven:
+      - nl.mobility.passenger_km_by_mode
+      
+  kim_mobility:
+    dataset_id: kim_mobility
+    number: 54
+    role: [V, C]
+    modules: [trans]
+    outputs_driven: []
+    notes: National validation and trends
+    
+  nwb_roads:
+    dataset_id: nwb_roads
+    number: 55
+    role: [R, C]
+    modules: [trans, built]
+    outputs_driven:
+      - nl.mobility.road_congestion_index
+      
+  ndw_traffic:
+    dataset_id: ndw_traffic
+    number: 56
+    role: [R, C]
+    modules: [trans]
+    outputs_driven:
+      - nl.mobility.road_congestion_index
+      
+  ndov_public_transport:
+    dataset_id: ndov_public_transport
+    number: 57
+    role: [R, C]
+    modules: [trans]
+    outputs_driven:
+      - nl.mobility.pt_supply_index
+      
+  gtfs_ovapi:
+    dataset_id: gtfs_ovapi
+    number: 58
+    role: [R, C]
+    modules: [trans]
+    outputs_driven:
+      - nl.mobility.pt_supply_index
+      
+  cbs_goods_transport:
+    dataset_id: cbs_goods_transport
+    number: 59
+    role: [R]
+    modules: [trans, econ]
+    outputs_driven:
+      - nl.mobility.freight_tkm_by_mode
+      
+  cbs_aviation:
+    dataset_id: cbs_aviation
+    number: 60
+    role: [R]
+    modules: [trans, econ]
+    outputs_driven:
+      - nl.mobility.aviation_passengers
+
+# =============================================================================
+# AGRICULTURE & FOOD DATASETS (61-65)
+# =============================================================================
+agriculture_datasets:
+  cbs_agricultural_census:
+    dataset_id: cbs_agricultural_census
+    number: 61
+    role: [R]
+    modules: [agri]
+    outputs_driven:
+      - nl.agri.livestock_heads_by_type
+      - nl.agri.crop_area_ha_by_crop
+      - nl.agri.ch4_mtco2e
+      - nl.agri.n2o_mtco2e
+      
+  wur_agriculture_facts:
+    dataset_id: wur_agriculture_facts
+    number: 62
+    role: [C, V]
+    modules: [agri]
+    outputs_driven:
+      - nl.agri.crop_production_t
+      
+  glastuinbouw:
+    dataset_id: glastuinbouw
+    number: 63
+    role: [R, C]
+    modules: [agri, energy]
+    outputs_driven:
+      - nl.agri.greenhouse_area_ha
+      - nl.agri.greenhouse_heat_demand_pj
+      - nl.agri.greenhouse_power_to_grid_twh
+      
+  cbs_agri_trade:
+    dataset_id: cbs_agri_trade
+    number: 64
+    role: [R]
+    modules: [food, econ]
+    outputs_driven:
+      - nl.food.imports_eur
+      - nl.food.exports_eur
+      
+  rotterdam_agrifood:
+    dataset_id: rotterdam_agrifood
+    number: 65
+    role: [C, R]
+    modules: [food, trans, econ]
+    outputs_driven:
+      - nl.food.supply_chain_resilience_index
+
+# =============================================================================
+# INDUSTRY & ECONOMY DATASETS (66-68)
+# =============================================================================
+economy_datasets:
+  cbs_national_accounts:
+    dataset_id: cbs_national_accounts
+    number: 66
+    role: [R]
+    modules: [econ]
+    outputs_driven:
+      - nl.econ.gdp_eur
+      - nl.econ.gva_by_sector_eur
+      - nl.econ.employment_by_sector
+      
+  emissieregistratie:
+    dataset_id: emissieregistratie
+    number: 67
+    role: [R, C]
+    modules: [econ, clim, air]
+    outputs_driven:
+      - nl.industry.co2_mt
+    notes: Sector emissions baseline
+    
+  cbs_tourism:
+    dataset_id: cbs_tourism
+    number: 68
+    role: [R]
+    modules: [econ]
+    outputs_driven:
+      - nl.econ.tourism_gva_eur
+
+# =============================================================================
+# HEALTH & DEMOGRAPHIC DATASETS (69-73)
+# =============================================================================
+health_datasets:
+  cbs_population:
+    dataset_id: cbs_population
+    number: 69
+    role: [R]
+    modules: [health]
+    outputs_driven:
+      - nl.demo.population_total
+      - nl.demo.population_age_groups
+      
+  cbs_population_forecast:
+    dataset_id: cbs_population_forecast
+    number: 70
+    role: [P, R]
+    modules: [health, built, land]
+    outputs_driven:
+      - nl.demo.population_total
+      - nl.demo.population_age_groups
+      
+  rivm_health:
+    dataset_id: rivm_health
+    number: 71
+    role: [C, V]
+    modules: [health]
+    outputs_driven:
+      - nl.health.heat_excess_deaths
+      - nl.health.air_pollution_deaths_index
+      
+  rivm_heatwave_plan:
+    dataset_id: rivm_heatwave_plan
+    number: 72
+    role: [C, P]
+    modules: [health, gov]
+    outputs_driven:
+      - nl.health.heat_excess_deaths
+    notes: Calibrates adaptation effectiveness
+    
+  rivm_tick_lyme:
+    dataset_id: rivm_tick_lyme
+    number: 73
+    role: [R, C]
+    modules: [health]
+    outputs_driven:
+      - nl.health.lyme_cases
+
+# =============================================================================
+# GOVERNANCE & FINANCE DATASETS (74-76)
+# =============================================================================
+governance_datasets:
+  climate_law_targets:
+    dataset_id: climate_law_targets
+    number: 74
+    role: [P, R]
+    modules: [gov]
+    outputs_driven:
+      - nl.policy.target_gap_index
+      
+  delta_fund_budgets:
+    dataset_id: delta_fund_budgets
+    number: 75
+    role: [P, R]
+    modules: [gov, flooddef]
+    outputs_driven:
+      - nl.finance.deltafund_outlay_eur
+      - nl.flooddef.adaptation_gap_index
+      
+  klimaatfonds:
+    dataset_id: klimaatfonds
+    number: 76
+    role: [P, R]
+    modules: [gov, energy, built, agri]
+    outputs_driven:
+      - nl.finance.climatefund_outlay_eur

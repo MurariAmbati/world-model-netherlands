@@ -1,0 +1,153 @@
+# ERA5 Reanalysis Single Levels
+# Deep metadata for reproducibility and provenance
+
+id: era5_single_levels
+title: "ERA5 Reanalysis Single Levels"
+description: |
+  ERA5 is the fifth generation ECMWF reanalysis for the global climate
+  and weather. Provides hourly data on many atmospheric, ocean-wave and
+  land-surface quantities.
+
+provider:
+  name: "Copernicus Climate Data Store (ECMWF)"
+  url: "https://cds.climate.copernicus.eu/"
+  contact: "copernicus-support@ecmwf.int"
+
+source_url: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
+
+license_id: "copernicus_cds"
+
+access:
+  type: "api"
+  auth: "cdsapi"
+  endpoint: "reanalysis-era5-single-levels"
+  requires_account: true
+  rate_limit: "10 requests/minute"
+
+citation:
+  bibtex_key: "hersbach_era5_2020"
+  text: |
+    Hersbach, H., Bell, B., Berrisford, P., et al. (2020). The ERA5 global 
+    reanalysis. Quarterly Journal of the Royal Meteorological Society, 
+    146(730), 1999-2049. https://doi.org/10.1002/qj.3803
+
+spatial:
+  crs: "EPSG:4326"
+  resolution: "0.25deg"
+  resolution_km: 28
+  extent:
+    global:
+      west: -180
+      east: 180
+      south: -90
+      north: 90
+    nl_subset:
+      west: 3.0
+      east: 8.0
+      south: 50.5
+      north: 54.0
+
+temporal:
+  start: "1940-01-01"
+  end: "present"  # ~5 days lag
+  timestep: "hourly"
+  calendar: "standard"
+
+variables:
+  - id: "t2m"
+    standard_name: "air_temperature"
+    long_name: "2 metre temperature"
+    units: "K"
+    description: "Temperature of air at 2m above the surface"
+    
+  - id: "mx2t"
+    standard_name: "air_temperature"
+    long_name: "Maximum 2 metre temperature since previous post-processing"
+    units: "K"
+    
+  - id: "mn2t"
+    standard_name: "air_temperature"
+    long_name: "Minimum 2 metre temperature since previous post-processing"
+    units: "K"
+    
+  - id: "tp"
+    standard_name: "precipitation_amount"
+    long_name: "Total precipitation"
+    units: "m"
+    description: "Accumulated liquid and frozen water"
+    accumulation: "hourly"
+    
+  - id: "sp"
+    standard_name: "surface_air_pressure"
+    long_name: "Surface pressure"
+    units: "Pa"
+    
+  - id: "u10"
+    standard_name: "eastward_wind"
+    long_name: "10 metre U wind component"
+    units: "m s-1"
+    
+  - id: "v10"
+    standard_name: "northward_wind"
+    long_name: "10 metre V wind component"
+    units: "m s-1"
+    
+  - id: "ssrd"
+    standard_name: "surface_downwelling_shortwave_flux"
+    long_name: "Surface solar radiation downwards"
+    units: "J m-2"
+    accumulation: "hourly"
+
+processing:
+  raw_assets:
+    - kind: "netcdf"
+      path_pattern: "data/raw/era5/{year}/{month:02d}.nc"
+      variables: ["t2m", "mx2t", "mn2t", "tp", "sp", "u10", "v10", "ssrd"]
+      
+  interim_assets:
+    - kind: "zarr"
+      path: "data/interim/era5/nl_bbox.zarr"
+      description: "NL bounding box subset, all variables"
+      
+  processed_assets:
+    - kind: "parquet"
+      path: "data/processed/climate/era5_nl_daily_indices.parquet"
+      description: "Daily climate indices aggregated to NL"
+      columns:
+        - date
+        - t_mean_degc
+        - t_max_degc
+        - t_min_degc
+        - precip_mm
+        - wind_speed_ms
+
+quality:
+  checks:
+    - name: "missingness"
+      threshold: 0.001
+      description: "< 0.1% missing values"
+    - name: "units_validated"
+      description: "All units converted to canonical"
+    - name: "time_monotonic"
+      description: "Time dimension is strictly increasing"
+    - name: "range_checks"
+      rules:
+        t2m: [200, 330]  # K
+        tp: [0, 0.5]     # m/hour
+
+provenance:
+  created_by: "pipelines/rules/era5.smk"
+  created_on: "auto"
+  checksum_algorithm: "sha256"
+  checksum: "auto"
+
+dependencies:
+  python_packages:
+    - cdsapi
+    - xarray
+    - netCDF4
+
+notes:
+  - "For NL World Model, we store only the NL subset in processed outputs"
+  - "ERA5T (near-real-time) may be used for recent months"
+  - "Consider ERA5-Land for higher resolution land variables"

@@ -1,0 +1,134 @@
+# CBS StatLine - Statistics Netherlands
+# Comprehensive socioeconomic statistics
+
+name: cbs_statline
+description: Statistics Netherlands comprehensive socioeconomic data including population, economy, and land use
+version: "2025.1"
+
+source:
+  provider: CBS (Centraal Bureau voor de Statistiek)
+  url: https://opendata.cbs.nl/
+  api: https://opendata.cbs.nl/ODataApi/odata/
+  documentation: https://www.cbs.nl/en-gb/our-services/open-data
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS, Statistics Netherlands"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: municipality
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [1950, 2024]
+  resolution: yearly
+  reference_period: varies
+
+datasets:
+  population:
+    table_id: "03759ned"
+    description: Population by municipality and demographics
+    
+  land_use:
+    table_id: "70262ned"
+    description: Land use statistics (BBG - Bodemgebruik)
+    
+  gdp_regional:
+    table_id: "84432NED"
+    description: Regional GDP and economic indicators
+    
+  energy_consumption:
+    table_id: "83140NED"
+    description: Energy consumption by sector
+    
+  agriculture:
+    table_id: "80783ned"
+    description: Agricultural land use and production
+
+variables:
+  population:
+    long_name: Total population
+    standard_name: population_count
+    units: persons
+    description: Total resident population
+
+  population_density:
+    long_name: Population density
+    standard_name: population_density
+    units: persons/km2
+    description: People per square kilometer
+
+  gdp:
+    long_name: Gross domestic product
+    standard_name: gdp
+    units: million EUR
+    description: Regional GDP
+
+  employment_rate:
+    long_name: Employment rate
+    standard_name: employment_rate
+    units: percent
+    description: Percentage of working-age population employed
+
+  agricultural_land:
+    long_name: Agricultural land area
+    standard_name: agricultural_area
+    units: ha
+    description: Land used for agriculture
+
+  urban_land:
+    long_name: Urban land area
+    standard_name: urban_area
+    units: ha
+    description: Built-up area
+
+  nature_land:
+    long_name: Nature area
+    standard_name: nature_area
+    units: ha
+    description: Natural and semi-natural land
+
+  water_area:
+    long_name: Water surface area
+    standard_name: water_area
+    units: ha
+    description: Open water bodies
+
+  households:
+    long_name: Number of households
+    standard_name: household_count
+    units: "1"
+    description: Total number of households
+
+  avg_income:
+    long_name: Average household income
+    standard_name: avg_household_income
+    units: EUR/year
+    description: Average disposable household income
+
+processing:
+  download:
+    method: odata_api
+    format: json
+    authentication: none
+  
+  transform:
+    - pivot_to_wide
+    - aggregate_temporal
+    - standardize_municipality_codes
+
+quality:
+  completeness: 0.98
+  accuracy: high
+  update_frequency: yearly
+  last_updated: "2024-12-15"
+
+tags:
+  - population
+  - economy
+  - land-use
+  - socioeconomic
+  - CBS

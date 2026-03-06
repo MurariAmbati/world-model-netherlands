@@ -1,0 +1,84 @@
+# PDOK AHN - Actueel Hoogtebestand Nederland
+
+id: pdok_ahn
+title: "Actueel Hoogtebestand Nederland (AHN)"
+description: |
+  High-resolution elevation model of the Netherlands based on LiDAR.
+  Essential for flood modeling, water management, and infrastructure planning.
+
+provider:
+  name: "PDOK (Publieke Dienstverlening Op de Kaart)"
+  url: "https://www.pdok.nl/"
+
+source_url: "https://www.pdok.nl/introductie/-/article/actueel-hoogtebestand-nederland-ahn"
+
+license_id: "cc0"
+
+access:
+  type: "wcs"
+  auth: null
+  endpoint: "https://service.pdok.nl/rws/ahn/wcs/v1_0"
+  requires_account: false
+
+citation:
+  text: |
+    AHN (2024). Actueel Hoogtebestand Nederland.
+    PDOK. https://www.pdok.nl/
+
+spatial:
+  crs: "EPSG:28992"
+  resolution: "0.5m"
+  versions:
+    ahn3:
+      resolution: "0.5m"
+      period: "2014-2019"
+    ahn4:
+      resolution: "0.5m"
+      period: "2020-2024"
+  extent:
+    nl:
+      west: 0
+      east: 280000
+      south: 300000
+      north: 625000
+
+temporal:
+  type: "snapshot"
+  versions:
+    - ahn1: "1997-2003"
+    - ahn2: "2007-2012"
+    - ahn3: "2014-2019"
+    - ahn4: "2020-2024"
+
+variables:
+  - id: "dtm"
+    description: "Digital Terrain Model (ground surface)"
+    units: "m"
+    reference: "NAP"
+    
+  - id: "dsm"
+    description: "Digital Surface Model (including buildings/vegetation)"
+    units: "m"
+    reference: "NAP"
+
+processing:
+  raw_assets:
+    - kind: "tiff"
+      path_pattern: "data/raw/ahn/ahn4_dtm_{tile}.tif"
+      
+  processed_assets:
+    - kind: "zarr"
+      path: "data/processed/grids/ahn_dtm_1km.zarr"
+      description: "Resampled to 1km for model grid"
+
+quality:
+  checks:
+    - name: "coverage"
+      description: "Complete NL coverage"
+    - name: "accuracy"
+      vertical_rmse_m: 0.05
+
+notes:
+  - "AHN4 is the most recent version with improved accuracy"
+  - "Critical for flood risk calculations"
+  - "Consider land subsidence between versions"

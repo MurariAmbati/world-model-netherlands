@@ -1,0 +1,58 @@
+# CBS Aviation Statistics
+name: cbs_aviation
+description: CBS aviation and airport statistics
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: airport
+
+temporal:
+  coverage: [1997, 2023]
+  resolution: monthly/yearly
+
+airports:
+  schiphol:
+    icao: EHAM
+    description: Amsterdam Airport Schiphol
+  eindhoven:
+    icao: EHEH
+    description: Eindhoven Airport
+  rotterdam:
+    icao: EHRD
+    description: Rotterdam The Hague Airport
+  maastricht:
+    icao: EHBK
+    description: Maastricht Aachen Airport
+  groningen:
+    icao: EHGG
+    description: Groningen Airport Eelde
+
+variables:
+  passengers:
+    description: Total passengers
+    units: count
+  cargo:
+    description: Total cargo volume
+    units: tonnes
+  movements:
+    description: Aircraft movements
+    units: count
+  destinations:
+    description: Number of destinations served
+    units: count
+
+tags:
+  - aviation
+  - airports
+  - Schiphol
+  - CBS

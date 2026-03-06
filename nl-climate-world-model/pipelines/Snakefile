@@ -1,0 +1,146 @@
+# Netherlands World Model - Snakemake Pipeline
+# Reproducible data preparation and model execution
+
+import os
+from pathlib import Path
+
+# Configuration
+configfile: "configs/paths.yaml"
+
+# Wildcards
+YEARS = range(1991, 2026)
+SCENARIOS = ["baseline_1991_2020", "knmi23_GH_2050", "knmi23_WH_2100"]
+
+# Output directories
+RAW_DIR = Path(config.get("data", {}).get("raw", "data/raw"))
+INTERIM_DIR = Path(config.get("data", {}).get("interim", "data/interim"))
+PROCESSED_DIR = Path(config.get("data", {}).get("processed", "data/processed"))
+
+
+# =============================================================================
+# MAIN TARGETS
+# =============================================================================
+
+rule all:
+    """Default target: build all processed datasets"""
+    input:
+        # Climate
+        PROCESSED_DIR / "climate/era5_nl_daily_indices.parquet",
+        PROCESSED_DIR / "climate/knmi23_multipliers.parquet",
+        # Water
+        PROCESSED_DIR / "water/rws_water_levels.parquet",
+        # Admin
+        PROCESSED_DIR / "admin/municipalities.gpkg",
+        PROCESSED_DIR / "admin/dike_rings.gpkg",
+        # Grids
+        PROCESSED_DIR / "grids/nl_mask_1km.zarr",
+
+
+rule clean:
+    """Remove all generated files"""
+    shell:
+        """
+        rm -rf {INTERIM_DIR}/*
+        rm -rf {PROCESSED_DIR}/*
+        """
+
+
+# =============================================================================
+# INCLUDE RULES BY DOMAIN
+# =============================================================================
+
+include: "rules/era5.smk"
+include: "rules/knmi23.smk"
+include: "rules/cams.smk"
+include: "rules/pdok.smk"
+include: "rules/bro.smk"
+include: "rules/cbs.smk"
+include: "rules/derived_indices.smk"
+
+
+# =============================================================================
+# COMMON RULES
+# =============================================================================
+
+rule build_nl_mask:
+    """Build Netherlands mask at 1km resolution"""
+    input:
+        admin = PROCESSED_DIR / "admin/nl_boundary.gpkg"
+    output:
+        directory(PROCESSED_DIR / "grids/nl_mask_1km.zarr")
+    conda:
+        "envs/geo.yaml"
+    script:
+        "scripts/build_nl_masks.py"
+
+
+rule build_admin_layers:
+    """Build administrative boundary layers"""
+    output:
+        municipalities = PROCESSED_DIR / "admin/municipalities.gpkg",
+        provinces = PROCESSED_DIR / "admin/provinces.gpkg",
+        dike_rings = PROCESSED_DIR / "admin/dike_rings.gpkg",
+    params:
+        source_url = "https://service.pdok.nl/cbs/wijkenbuurten/2023/wfs/v1_0"
+    conda:
+        "envs/geo.yaml"
+    script:
+        "scripts/fetch_admin_layers.py"
+
+
+rule make_indicator_tables:
+    """Combine all indicators into summary tables"""
+    input:
+        climate = PROCESSED_DIR / "climate/era5_nl_daily_indices.parquet",
+        water = PROCESSED_DIR / "water/rws_water_levels.parquet",
+    output:
+        PROCESSED_DIR / "indicators/combined_indicators.parquet"
+    script:
+        "scripts/make_indicator_tables.py"
+
+
+# =============================================================================
+# MODEL EXECUTION
+# =============================================================================
+
+rule run_model:
+    """Run the world model for a scenario"""
+    input:
+        config = "configs/model/prod.yaml",
+        scenario = "configs/scenarios/{scenario}.yaml",
+        indicators = PROCESSED_DIR / "indicators/combined_indicators.parquet",
+    output:
+        directory("outputs/runs/{scenario}_{timestamp}")
+    params:
+        timestamp = lambda wildcards: datetime.now().strftime("%Y%m%d_%H%M%S")
+    shell:
+        """
+        nlwm run --scenario {wildcards.scenario} \
+                 --config {input.config} \
+                 --output {output}
+        """
+
+
+rule validate_run:
+    """Validate model run outputs"""
+    input:
+        run_dir = "outputs/runs/{run_id}"
+    output:
+        "outputs/runs/{run_id}/validation/checks.json"
+    shell:
+        """
+        nlwm validate --run {input.run_dir}
+        """
+
+
+rule generate_report:
+    """Generate summary report for a model run"""
+    input:
+        run_dir = "outputs/runs/{run_id}",
+        validation = "outputs/runs/{run_id}/validation/checks.json"
+    output:
+        "outputs/reports/{run_id}_report.html"
+    shell:
+        """
+        nlwm report --run {input.run_dir} --output {output}
+        """

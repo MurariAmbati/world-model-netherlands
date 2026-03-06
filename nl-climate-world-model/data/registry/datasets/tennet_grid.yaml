@@ -1,0 +1,43 @@
+# TenneT Grid Map and Congestion
+name: tennet_grid
+description: TenneT open grid map and congestion datasets
+version: "2024"
+
+source:
+  provider: TenneT
+  url: https://www.tennet.eu/nl/elektriciteitsmarkt/transparantie/transparantie-nederland
+  netkaart: https://www.tennet.eu/nl/net-en-projecten/netkaart
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "TenneT"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: substation/line
+
+temporal:
+  coverage: current
+  resolution: static/quarterly
+
+variables:
+  substation_capacity:
+    description: Substation transformation capacity
+    units: MVA
+  line_capacity:
+    description: Transmission line capacity
+    units: MW
+  congestion_status:
+    description: Grid congestion status
+    units: category
+  available_capacity:
+    description: Available connection capacity
+    units: MW
+
+tags:
+  - electricity
+  - grid
+  - TenneT
+  - congestion

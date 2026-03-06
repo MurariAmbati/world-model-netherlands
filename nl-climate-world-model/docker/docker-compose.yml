@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  nlwm:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: nlwm:latest
+    container_name: nlwm-model
+    volumes:
+      - ../data:/home/nlwm/app/data
+      - ../outputs:/home/nlwm/app/outputs
+      - ../configs:/home/nlwm/app/configs
+    environment:
+      - NLWM_LOG_LEVEL=INFO
+    command: ["--help"]
+
+  jupyter:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: nlwm:latest
+    container_name: nlwm-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ../data:/home/nlwm/app/data
+      - ../outputs:/home/nlwm/app/outputs
+      - ../notebooks:/home/nlwm/app/notebooks
+      - ../configs:/home/nlwm/app/configs
+    environment:
+      - NLWM_LOG_LEVEL=INFO
+    command: >
+      jupyter lab
+      --ip=0.0.0.0
+      --port=8888
+      --no-browser
+      --allow-root
+      --NotebookApp.token=''
+
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: nlwm:latest
+    container_name: nlwm-dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ../data:/home/nlwm/app/data
+      - ../outputs:/home/nlwm/app/outputs
+    environment:
+      - NLWM_LOG_LEVEL=INFO
+    command: >
+      streamlit run src/nlwm/viz/dashboard_streamlit.py
+      --server.port=8501
+      --server.address=0.0.0.0
+
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: nlwm-postgis
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=nlwm
+      - POSTGRES_PASSWORD=nlwm_dev
+      - POSTGRES_DB=nlwm
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+
+volumes:
+  postgis_data:
+
+networks:
+  default:
+    name: nlwm-network

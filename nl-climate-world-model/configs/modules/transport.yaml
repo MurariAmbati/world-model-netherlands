@@ -1,0 +1,137 @@
+# Transport & Mobility Module Configuration (TRANS)
+# Layer 3 module
+
+module: transport
+id: trans
+version: "1.0.0"
+description: |
+  Passenger and freight transport, modal split, and emissions.
+  Computes transport energy demand and CO2/NOx/PM emissions.
+
+enabled: true
+order: 3
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: riv
+    inputs: [nl.river.shipping_constraint_index]
+
+downstream_consumers:
+  - module: energy
+    uses: [nl.mobility.transport_energy_pj_by_fuel]
+  - module: air
+    uses: [nl.mobility.nox_pm_emissions_index]
+  - module: clim
+    uses: [nl.mobility.transport_co2_mt]
+  - module: health
+    uses: [nl.mobility.passenger_km_by_mode]  # active travel
+  - module: gov
+    uses: [nl.mobility.road_congestion_index, nl.mobility.transport_co2_mt]
+  - module: econ
+    uses: [nl.mobility.freight_tkm_by_mode]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  - id: cbs_odin
+    number: 53
+    role: [R]
+    variables: [trips, mode_share, distance]
+  - id: kim_mobility
+    number: 54
+    role: [V, C]
+    variables: [trends, forecasts]
+  - id: nwb_roads
+    number: 55
+    role: [R, C]
+    variables: [network, classification]
+  - id: ndw_traffic
+    number: 56
+    role: [R, C]
+    variables: [counts, speeds]
+  - id: ndov_public_transport
+    number: 57
+    role: [R, C]
+    variables: [services, ridership]
+  - id: gtfs_ovapi
+    number: 58
+    role: [R, C]
+    variables: [schedules, routes]
+  - id: cbs_goods_transport
+    number: 59
+    role: [R]
+    variables: [freight_by_mode]
+  - id: cbs_aviation
+    number: 60
+    role: [R]
+    variables: [passengers, cargo]
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.mobility.passenger_km_by_mode
+    type: table
+    units: billion km/year
+    description: Passenger-km by mode
+  - id: nl.mobility.freight_tkm_by_mode
+    type: table
+    units: billion tkm/year
+    description: Freight tonne-km
+  - id: nl.mobility.road_congestion_index
+    type: table
+    units: index
+    description: Road congestion
+  - id: nl.mobility.pt_supply_index
+    type: table
+    units: index
+    description: PT accessibility
+  - id: nl.mobility.aviation_passengers
+    type: scalar
+    units: million/year
+    description: Aviation passengers
+  - id: nl.mobility.transport_energy_pj_by_fuel
+    type: table
+    units: PJ/year
+    description: Transport energy by fuel
+  - id: nl.mobility.transport_co2_mt
+    type: scalar
+    units: Mt/year
+    description: Transport CO2 emissions
+  - id: nl.mobility.nox_pm_emissions_index
+    type: scalar
+    units: index
+    description: Transport air emissions
+
+parameters:
+  demand:
+    growth_rate_passenger: 0.008
+    growth_rate_freight: 0.015
+    climate_disruption_factor: 0.1
+  
+  modal_shift:
+    cycling_weather_sensitivity: 0.2
+    ev_adoption_rate: 0.05
+    public_transit_investment_effect: 0.3
+  
+  infrastructure:
+    flood_damage_threshold_m: 0.3
+    heat_rail_buckling_threshold: 35.0
+    ice_disruption_threshold: -5.0
+  
+  emissions:
+    ice_vehicle_g_km: 120
+    ev_vehicle_g_km: 0  # at tailpipe
+    rail_g_pkm: 25
+
+spatial:
+  aggregation_levels:
+    - national
+    - corop_region
+    - municipality
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/transport_modal_shift.md"

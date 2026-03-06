@@ -1,0 +1,41 @@
+# PDOK ROR Flood Risk Layers
+name: pdok_ror
+description: PDOK Risk Registration (Risicokaart) flood and other risk layers
+version: "2024.1"
+
+source:
+  provider: PDOK / Provinces
+  url: https://www.risicokaart.nl/
+  pdok: https://service.pdok.nl/
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Risicokaart.nl"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: polygon
+
+temporal:
+  coverage: current
+  resolution: static
+
+layers:
+  overstromingsrisico:
+    description: Flood risk areas
+  brandweerkazernes:
+    description: Fire station locations
+  ziekenhuizen:
+    description: Hospital locations
+  vitale_infrastructuur:
+    description: Vital infrastructure
+  kwetsbare_objecten:
+    description: Vulnerable objects
+
+tags:
+  - risk
+  - flood
+  - emergency
+  - PDOK

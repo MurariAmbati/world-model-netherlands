@@ -1,0 +1,121 @@
+# LPIS - Land Parcel Identification System
+# Dutch agricultural land use (BRP - Basisregistratie Percelen)
+
+name: lpis_agriculture
+description: Agricultural land parcels with crop types from Dutch BRP/LPIS
+version: "2024.1"
+
+source:
+  provider: RVO (Rijksdienst voor Ondernemend Nederland)
+  url: https://www.rvo.nl/
+  pdok: https://service.pdok.nl/rvo/brpgewaspercelen/
+  documentation: https://www.pdok.nl/geo-services/-/article/brpgewaspercelen
+  doi: null
+
+license:
+  id: cc0-1.0
+  attribution: "RVO, CC0"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: parcel
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2009, 2024]
+  resolution: yearly
+  reference_period: growing season
+
+variables:
+  crop_type:
+    long_name: Crop type
+    standard_name: crop_type_code
+    units: category
+    description: Agricultural crop classification
+
+  parcel_area:
+    long_name: Parcel area
+    standard_name: parcel_area
+    units: ha
+    description: Size of agricultural parcel
+
+  grassland:
+    long_name: Permanent grassland
+    standard_name: grassland_area
+    units: ha
+    description: Area of permanent grassland
+
+  arable_land:
+    long_name: Arable land
+    standard_name: arable_area
+    units: ha
+    description: Area of arable crops
+
+  horticulture:
+    long_name: Horticultural area
+    standard_name: horticulture_area
+    units: ha
+    description: Area under horticulture
+
+  greenhouse:
+    long_name: Greenhouse area
+    standard_name: greenhouse_area
+    units: ha
+    description: Protected cultivation area
+
+  organic:
+    long_name: Organic farming area
+    standard_name: organic_area
+    units: ha
+    description: Certified organic farmland
+
+  irrigation:
+    long_name: Irrigated area
+    standard_name: irrigated_area
+    units: ha
+    description: Area with irrigation infrastructure
+
+crop_categories:
+  - code: 233
+    name: Winter wheat
+  - code: 234
+    name: Spring wheat
+  - code: 259
+    name: Corn (silage)
+  - code: 265
+    name: Corn (grain)
+  - code: 316
+    name: Sugar beet
+  - code: 331
+    name: Potatoes (consumption)
+  - code: 336
+    name: Potatoes (starch)
+  - code: 266
+    name: Grassland (permanent)
+  - code: 383
+    name: Onions
+
+processing:
+  download:
+    method: wfs
+    format: geopackage
+    authentication: none
+  
+  transform:
+    - dissolve_by_crop
+    - aggregate_to_municipality
+    - calculate_crop_shares
+
+quality:
+  completeness: 0.95
+  accuracy: declared
+  update_frequency: yearly
+  last_updated: "2024-08-01"
+
+tags:
+  - agriculture
+  - crops
+  - land-use
+  - LPIS
+  - BRP

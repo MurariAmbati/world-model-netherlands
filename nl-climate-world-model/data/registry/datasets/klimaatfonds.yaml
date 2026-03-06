@@ -1,0 +1,66 @@
+# Klimaatfonds Allocations
+name: klimaatfonds
+description: Klimaatfonds annual allocations by sector and program
+version: "2024"
+
+source:
+  provider: Ministry of Finance / EZK
+  url: https://www.rijksoverheid.nl/onderwerpen/klimaatverandering/klimaatfonds
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Ministry of Finance"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/sector
+
+temporal:
+  coverage: [2023, 2030]
+  resolution: yearly
+
+total_fund: 35  # billion EUR 2023-2030
+
+allocations:
+  energy_infrastructure:
+    description: Energy infrastructure & grid expansion
+    budget_bln: 7.0
+  built_environment:
+    description: Built environment insulation & heat
+    budget_bln: 6.0
+  industry:
+    description: Industrial decarbonization
+    budget_bln: 3.0
+  mobility:
+    description: Sustainable mobility
+    budget_bln: 3.0
+  agriculture:
+    description: Sustainable agriculture & food
+    budget_bln: 1.5
+  innovation:
+    description: Green innovation & R&D
+    budget_bln: 3.0
+  nuclear:
+    description: Nuclear energy development
+    budget_bln: 5.0
+  hydrogen:
+    description: Green hydrogen scale-up
+    budget_bln: 2.0
+
+variables:
+  annual_allocation:
+    description: Annual fund allocation
+    units: billion EUR
+  committed:
+    description: Committed expenditure
+    units: billion EUR
+  disbursed:
+    description: Actually disbursed
+    units: billion EUR
+
+tags:
+  - Klimaatfonds
+  - funding
+  - climate-policy
+  - governance

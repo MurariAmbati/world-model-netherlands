@@ -1,0 +1,70 @@
+# KNMI'23 GH Scenario to 2050
+# Moderate warming, high precipitation change
+
+id: knmi23_GH_2050
+label: "KNMI'23 GH Scenario to 2050"
+description: |
+  KNMI'23 GH scenario representing moderate global warming pathway
+  with relatively high precipitation changes.
+  - Global warming: ~2°C by 2050
+  - West European circulation: More frequent westerly winds
+  - Higher winter precipitation, modest summer drying
+
+years:
+  start: 2020
+  end: 2050
+  reference_period:
+    start: 1991
+    end: 2020
+
+climate:
+  mode: "projection"
+  translator: "knmi23_lookup"
+  scenario: "GH"
+  target_year: 2050
+  multipliers_dataset: "knmi23_racmo_userfriendly"
+  variables:
+    delta_t_annual: 1.4          # °C warming by 2050
+    delta_t_summer: 1.6          # °C
+    delta_t_winter: 1.2          # °C
+    precip_winter_change: 0.08   # +8%
+    precip_summer_change: -0.03  # -3%
+    extreme_precip_change: 0.12  # +12%
+
+sea_level:
+  mode: "projection"
+  source: "knmi23_table"
+  scenario: "GH"
+  reference_year: 1995
+  slr_2050_cm: 26
+  slr_rate_mm_yr: 5.2
+
+socioeconomic:
+  population:
+    source: "cbs_population_forecast"
+    scenario: "middle"
+  gdp:
+    growth_rate_annual: 0.015
+
+policy:
+  carbon_price:
+    start_eur_per_tco2: 60
+    annual_growth_pct: 5
+    cap_eur_per_tco2: 150
+  adaptation_ambition: 0.5
+  mitigation_ambition: 0.6
+
+levers:
+  peat_rewet_share_2030: 0.15
+  peat_rewet_share_2050: 0.30
+  heatwave_plan_effectiveness: 0.5
+  grid_investment_level: 0.5
+  cycling_mode_shift: 0.15
+  ev_adoption_2030: 0.25
+  ev_adoption_2050: 0.60
+  building_retrofit_rate: 0.02
+
+documentation:
+  source: "KNMI'23 Klimaatscenario's"
+  url: "https://www.knmi.nl/klimaatscenarios"
+  reference_year: 2023

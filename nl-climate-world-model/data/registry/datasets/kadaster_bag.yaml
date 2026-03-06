@@ -1,0 +1,101 @@
+# Kadaster BAG - Building and Address Registry
+# Dutch Cadastre Land Registry
+
+name: kadaster_bag
+description: Dutch building and address registry (BAG - Basisregistratie Adressen en Gebouwen)
+version: "2025.01"
+
+source:
+  provider: Kadaster (Dutch Cadastre)
+  url: https://www.kadaster.nl/zakelijk/registraties/basisregistraties/bag
+  api: https://api.bag.kadaster.nl/lvbag/individuelebevragingen/v2
+  pdok: https://service.pdok.nl/lv/bag/wfs/v2_0
+  doi: null
+
+license:
+  id: cc0-1.0
+  attribution: "Kadaster, CC0 1.0"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: building
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2009, 2025]
+  resolution: continuous
+  reference_period: current
+
+variables:
+  building_count:
+    long_name: Number of buildings
+    standard_name: building_count
+    units: "1"
+    description: Total number of registered buildings
+
+  building_footprint:
+    long_name: Building footprint area
+    standard_name: building_footprint_area
+    units: m2
+    description: Ground floor area of buildings
+
+  construction_year:
+    long_name: Year of construction
+    standard_name: construction_year
+    units: year
+    description: Original construction year
+
+  building_function:
+    long_name: Building function
+    standard_name: building_use_type
+    units: category
+    description: Primary function (residential, commercial, industrial, etc.)
+
+  building_status:
+    long_name: Building status
+    standard_name: building_status
+    units: category
+    description: Current status (in use, under construction, demolished)
+
+  floor_area:
+    long_name: Total floor area
+    standard_name: gross_floor_area
+    units: m2
+    description: Total usable floor area
+
+  address_count:
+    long_name: Number of addresses
+    standard_name: address_count
+    units: "1"
+    description: Number of registered addresses
+
+  energy_label:
+    long_name: Energy performance label
+    standard_name: energy_label
+    units: category
+    description: Energy label (A++++ to G)
+
+processing:
+  download:
+    method: wfs
+    format: geopackage
+    authentication: api_key
+  
+  transform:
+    - clip_to_netherlands
+    - aggregate_to_grid
+    - join_energy_labels
+
+quality:
+  completeness: 0.99
+  accuracy: high
+  update_frequency: daily
+  last_updated: "2025-01-01"
+
+tags:
+  - buildings
+  - addresses
+  - built-environment
+  - cadastre
+  - BAG

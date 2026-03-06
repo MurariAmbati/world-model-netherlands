@@ -1,0 +1,54 @@
+# CBS Industrial Production
+name: cbs_industrial_production
+description: CBS industrial production and manufacturing statistics
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [2000, 2023]
+  resolution: monthly/yearly
+
+variables:
+  production_index:
+    description: Industrial production index
+    units: index (2021=100)
+  turnover:
+    description: Industrial turnover
+    units: billion EUR
+  orders:
+    description: New orders received
+    units: billion EUR
+  employment:
+    description: Industrial employment
+    units: FTE
+  producer_prices:
+    description: Producer price index
+    units: index
+
+sectors:
+  - mining_quarrying
+  - food_beverages
+  - chemicals
+  - pharmaceuticals
+  - metals
+  - machinery
+  - electronics
+  - transport_equipment
+  - other_manufacturing
+
+tags:
+  - industry
+  - manufacturing
+  - CBS

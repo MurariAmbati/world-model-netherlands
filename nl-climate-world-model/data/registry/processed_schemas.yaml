@@ -1,0 +1,284 @@
+# Processed Data Products Schema
+# Layer 2 of the 3-layer architecture: Raw → Processed → Outputs
+# These are the standardized "glue" products that modules consume
+
+metadata:
+  version: "1.0.0"
+  description: Schema for all processed/intermediate data products
+  layer: 2
+  storage_formats:
+    grids: zarr
+    tables: parquet
+    vectors: gpkg
+
+# =============================================================================
+# SPATIAL REFERENCE PRODUCTS
+# =============================================================================
+spatial_reference:
+  nl_grid_1km:
+    description: Netherlands 1km analysis grid (master mask)
+    format: zarr
+    path: processed/reference/nl_grid_1km.zarr
+    crs: EPSG:28992
+    resolution: 1000m
+    variables:
+      cell_id: {dtype: int32, description: Unique cell identifier}
+      x: {dtype: float64, units: m}
+      y: {dtype: float64, units: m}
+      area_km2: {dtype: float32, units: km²}
+      is_land: {dtype: bool, description: Land mask}
+      is_coastal: {dtype: bool, description: Coastal zone flag}
+      province_code: {dtype: str, description: Province identifier}
+      municipality_code: {dtype: str, description: CBS municipality code}
+      waterboard_code: {dtype: str, description: Waterboard identifier}
+    
+  nl_grid_100m:
+    description: High-resolution 100m grid for urban analysis
+    format: zarr
+    path: processed/reference/nl_grid_100m.zarr
+    crs: EPSG:28992
+    resolution: 100m
+    variables:
+      cell_id: {dtype: int64}
+      parent_1km_id: {dtype: int32, description: Parent 1km cell}
+      
+  admin_boundaries:
+    description: Administrative boundary polygons
+    format: gpkg
+    path: processed/reference/admin_boundaries.gpkg
+    layers:
+      provinces: {id_field: province_code, count: 12}
+      municipalities: {id_field: gm_code, count: ~340}
+      waterboards: {id_field: ws_code, count: 21}
+      corop_regions: {id_field: corop_code, count: 40}
+      safety_regions: {id_field: vr_code, count: 25}
+      
+  dike_rings:
+    description: Primary flood defence dike ring areas
+    format: gpkg
+    path: processed/reference/dike_rings.gpkg
+    id_field: ring_id
+    count: 95
+    attributes:
+      - ring_id
+      - ring_name
+      - protection_standard
+      - area_km2
+      - population
+
+# =============================================================================
+# CLIMATE BASELINE & SCENARIO PRODUCTS
+# =============================================================================
+climate_products:
+  climate_baseline_indices:
+    description: Climate indices baseline period (1991-2020)
+    format: zarr
+    path: processed/climate/baseline_indices.zarr
+    source_datasets: [era5_single_levels, era5_land, era5_daily_stats]
+    temporal: 1991-2020
+    variables:
+      t_mean_baseline: {units: degC, description: Mean annual temperature}
+      t_mean_summer: {units: degC}
+      t_mean_winter: {units: degC}
+      precip_annual: {units: mm/year}
+      precip_summer: {units: mm}
+      precip_winter: {units: mm}
+      heatwave_days_mean: {units: days/year}
+      tropical_nights_mean: {units: nights/year}
+      rx1day_mean: {units: mm}
+      rx5day_mean: {units: mm}
+      frost_days_mean: {units: days/year}
+      growing_season_days: {units: days/year}
+      pet_annual: {units: mm/year, description: Potential evapotranspiration}
+      
+  knmi23_scenario_multipliers:
+    description: KNMI'23 scenario change factors (lookup tables)
+    format: parquet
+    path: processed/climate/knmi23_multipliers.parquet
+    source_datasets: [knmi23_racmo_userfriendly, knmi23_scenarios_tables]
+    scenarios: [GL, GH, WL, WH]
+    horizons: [2030, 2050, 2085, 2100]
+    variables:
+      delta_t_mean: {units: degC, description: Temperature change}
+      delta_t_summer: {units: degC}
+      delta_t_winter: {units: degC}
+      precip_change_winter: {units: percent}
+      precip_change_summer: {units: percent}
+      heatwave_multiplier: {units: ratio}
+      tropical_nights_multiplier: {units: ratio}
+      rx1day_multiplier: {units: ratio}
+      drought_change: {units: index change}
+      
+  climate_timeseries:
+    description: Annual climate timeseries (historical + scenarios)
+    format: zarr
+    path: processed/climate/annual_timeseries.zarr
+    temporal: 1950-2100
+    dimensions: [year, scenario, grid_cell]
+
+# =============================================================================
+# HAZARD OVERLAY PRODUCTS
+# =============================================================================
+hazard_products:
+  flood_hazard_overlay:
+    description: Flood hazard maps by return period and scenario
+    format: zarr
+    path: processed/hazards/flood_hazard.zarr
+    source_datasets: [liwo_flood, basisinfo_overstromingen, deltares_flood]
+    variables:
+      depth_rp10: {units: m, description: Flood depth 10-year return}
+      depth_rp100: {units: m}
+      depth_rp1000: {units: m}
+      depth_rp10000: {units: m}
+      velocity_max: {units: m/s}
+      arrival_time: {units: hours}
+      affected_area: {units: km²}
+      
+  pluvial_flood_overlay:
+    description: Pluvial (rainfall) flood susceptibility
+    format: zarr
+    path: processed/hazards/pluvial_flood.zarr
+    source_datasets: [klimaateffectatlas, pdok_ahn]
+    variables:
+      susceptibility_index: {units: index 0-1}
+      ponding_depth_t60: {units: mm, description: Depth for T=60 storm}
+      
+  heat_hazard_overlay:
+    description: Urban heat island and heat stress maps
+    format: zarr
+    path: processed/hazards/heat_hazard.zarr
+    source_datasets: [tudelft_uhi, tudelft_svf, klimaateffectatlas]
+    variables:
+      uhi_max: {units: degC, description: Maximum UHI intensity}
+      svf: {units: ratio, description: Sky View Factor}
+      heat_stress_index: {units: index}
+      
+  subsidence_hazard_overlay:
+    description: Land subsidence and foundation risk
+    format: zarr
+    path: processed/hazards/subsidence_hazard.zarr
+    source_datasets: [peat_subsidence_monitoring, foundation_problems, tno_geotop]
+    variables:
+      subsidence_rate: {units: mm/year}
+      foundation_risk_class: {units: category 1-5}
+      peat_thickness: {units: m}
+      
+  coastal_hazard_overlay:
+    description: Coastal flood and erosion hazards
+    format: zarr
+    path: processed/hazards/coastal_hazard.zarr
+    source_datasets: [rws_coastal_extremes, delta_slr_projections, emodnet_bathymetry]
+    variables:
+      extreme_level_rp100: {units: m+NAP}
+      slr_by_scenario: {units: cm}
+      salinity_risk: {units: index}
+
+# =============================================================================
+# SECTOR BASELINE PRODUCTS
+# =============================================================================
+sector_baselines:
+  energy_baseline:
+    description: Energy system baseline accounts
+    format: parquet
+    path: processed/sectors/energy_baseline.parquet
+    source_datasets: [cbs_energy_balance, cbs_electricity_balance, tennet_grid]
+    temporal: 2015-2023
+    tables:
+      energy_balance: {by: [year, sector, carrier]}
+      electricity_balance: {by: [year, source]}
+      capacity_installed: {by: [year, technology]}
+      grid_topology: {format: gpkg}
+      
+  transport_baseline:
+    description: Transport system baseline
+    format: parquet
+    path: processed/sectors/transport_baseline.parquet
+    source_datasets: [cbs_odin, kim_mobility, nwb_roads, ndw_traffic]
+    tables:
+      passenger_km: {by: [year, mode]}
+      freight_tkm: {by: [year, mode]}
+      vehicle_fleet: {by: [year, type, fuel]}
+      road_network: {format: gpkg}
+      
+  agriculture_baseline:
+    description: Agricultural sector baseline
+    format: parquet
+    path: processed/sectors/agriculture_baseline.parquet
+    source_datasets: [cbs_agricultural_census, wur_agriculture_facts, glastuinbouw]
+    tables:
+      livestock: {by: [year, type, province]}
+      crops: {by: [year, crop, province]}
+      greenhouses: {by: [year, cluster]}
+      emissions: {by: [year, source]}
+      
+  buildings_baseline:
+    description: Building stock baseline
+    format: parquet
+    path: processed/sectors/buildings_baseline.parquet
+    source_datasets: [kadaster_bag, bag_3d, cbs_vierkant]
+    tables:
+      stock_by_type: {by: [year, function, construction_period]}
+      floor_area: {by: [municipality, type]}
+      height_distribution: {by: [municipality]}
+      energy_labels: {by: [municipality, label]}
+
+# =============================================================================
+# POPULATION & VULNERABILITY PRODUCTS
+# =============================================================================
+population_products:
+  population_grid:
+    description: Gridded population (100m/1km)
+    format: zarr
+    path: processed/population/population_grid.zarr
+    source_datasets: [cbs_population, cbs_vierkant]
+    variables:
+      population: {units: persons}
+      households: {units: count}
+      age_0_14: {units: persons}
+      age_15_64: {units: persons}
+      age_65_plus: {units: persons}
+      
+  population_projections:
+    description: Population projections by scenario
+    format: parquet
+    path: processed/population/projections.parquet
+    source_datasets: [cbs_population_forecast]
+    scenarios: [reference, high, low]
+    horizons: [2030, 2040, 2050, 2070]
+    
+  social_vulnerability:
+    description: Social vulnerability indicators
+    format: parquet
+    path: processed/population/social_vulnerability.parquet
+    source_datasets: [cbs_vierkant, cbs_statline]
+    variables:
+      svi_composite: {description: Composite SVI}
+      income_index: {description: Relative income}
+      elderly_share: {description: Share 65+}
+      health_index: {description: Health status proxy}
+
+# =============================================================================
+# EXPOSURE PRODUCTS (combining hazards + assets)
+# =============================================================================
+exposure_products:
+  flood_exposure:
+    description: Flood exposure by dike ring and municipality
+    format: parquet
+    path: processed/exposure/flood_exposure.parquet
+    aggregations:
+      - by_dike_ring
+      - by_municipality
+    variables:
+      population_exposed: {units: persons}
+      buildings_exposed: {units: count}
+      floor_area_exposed: {units: m²}
+      infrastructure_exposed: {units: km}
+      
+  heat_exposure:
+    description: Heat exposure by neighborhood
+    format: parquet
+    path: processed/exposure/heat_exposure.parquet
+    variables:
+      population_heat_vulnerable: {units: persons}
+      elderly_exposed: {units: persons}
+      buildings_no_cooling: {units: count}

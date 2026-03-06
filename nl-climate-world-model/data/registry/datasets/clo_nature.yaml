@@ -1,0 +1,48 @@
+# CLO - Environmental Data Compendium Nature Indicators
+name: clo_nature
+description: Environmental Data Compendium nature and biodiversity indicators
+version: "2024.1"
+
+source:
+  provider: PBL / CBS / RIVM / WUR
+  url: https://www.clo.nl/
+  english: https://www.environmentaldata.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Compendium voor de Leefomgeving"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/regional
+
+temporal:
+  coverage: [1990, 2024]
+  resolution: yearly
+
+indicators:
+  living_planet_index:
+    description: Living Planet Index Netherlands
+    units: index (1990=100)
+  red_list_species:
+    description: Number of red list species
+    units: count
+  farmland_birds:
+    description: Farmland bird index
+    units: index
+  butterfly_index:
+    description: Butterfly diversity index
+    units: index
+  forest_area:
+    description: Total forest area
+    units: ha
+  nature_quality:
+    description: Nature quality index
+    units: index
+
+tags:
+  - nature
+  - biodiversity
+  - indicators
+  - CLO

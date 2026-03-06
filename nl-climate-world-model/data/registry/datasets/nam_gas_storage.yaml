@@ -1,0 +1,53 @@
+# NAM Gas Storage Filling Levels
+name: nam_gas_storage
+description: NAM gas storage weekly filling levels (Norg, Grijpskerk)
+version: "2024"
+
+source:
+  provider: NAM / GIE AGSI
+  url: https://agsi.gie.eu/
+  nam: https://www.nam.nl/
+  doi: null
+
+license:
+  id: open_data
+  attribution: "GIE AGSI"
+
+spatial:
+  coverage: Netherlands
+  resolution: facility
+
+temporal:
+  coverage: [2015, 2025]
+  resolution: daily/weekly
+
+facilities:
+  norg:
+    name: Norg
+    capacity_twh: 5.7
+  grijpskerk:
+    name: Grijpskerk
+    capacity_twh: 3.2
+  bergermeer:
+    name: Bergermeer
+    capacity_twh: 4.1
+
+variables:
+  gas_in_storage:
+    description: Gas volume in storage
+    units: TWh
+  fill_level:
+    description: Fill level percentage
+    units: percent
+  injection_rate:
+    description: Daily injection rate
+    units: GWh/day
+  withdrawal_rate:
+    description: Daily withdrawal rate
+    units: GWh/day
+
+tags:
+  - gas
+  - storage
+  - NAM
+  - energy-security

@@ -1,0 +1,54 @@
+# Development configuration
+# Fast iteration with minimal data and short time horizons
+
+extends: base.yaml
+
+model:
+  mode: "development"
+  description: "Fast dev run for iteration (< 1 minute)"
+
+# Reduced time horizon
+time:
+  timestep: "year"
+  simulation:
+    start: 2020
+    end: 2030
+
+# Use sample data only
+data:
+  use_samples: true
+  sample_path: "data/samples"
+
+# Simplified spatial
+spatial:
+  grid_resolution_km: 10  # coarser grid for speed
+  admin_levels:
+    - country
+    - province
+
+# Module settings for dev
+modules:
+  enabled:
+    - climate_atmosphere
+    - water_delta
+    - health_social
+    - governance_finance
+  skip_validation: true
+  use_simple_models: true
+
+# Reduced output
+output:
+  save_intermediate: false
+  save_grids: false
+  formats:
+    tables: "parquet"
+
+# Performance
+performance:
+  max_workers: 2
+  chunk_size: 100
+  use_dask: false
+
+# Logging
+logging:
+  level: "DEBUG"

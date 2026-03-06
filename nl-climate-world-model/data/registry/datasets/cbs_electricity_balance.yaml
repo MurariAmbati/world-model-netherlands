@@ -1,0 +1,56 @@
+# CBS Electricity Balance Sheet
+name: cbs_electricity_balance
+description: CBS electricity balance including generation, imports and consumption
+version: "2024.1"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [1998, 2023]
+  resolution: monthly/yearly
+
+variables:
+  gross_production:
+    description: Gross electricity production
+    units: GWh
+  net_production:
+    description: Net electricity production
+    units: GWh
+  imports:
+    description: Electricity imports
+    units: GWh
+  exports:
+    description: Electricity exports
+    units: GWh
+  consumption:
+    description: Total consumption
+    units: GWh
+  losses:
+    description: Transmission/distribution losses
+    units: GWh
+
+generation_sources:
+  - coal
+  - natural_gas
+  - nuclear
+  - wind_onshore
+  - wind_offshore
+  - solar
+  - biomass
+  - other
+
+tags:
+  - electricity
+  - energy
+  - CBS

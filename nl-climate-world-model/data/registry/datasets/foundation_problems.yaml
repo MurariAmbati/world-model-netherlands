@@ -1,0 +1,52 @@
+# Indicatieve Aandachtsgebieden Funderingsproblematiek
+name: foundation_problems
+description: Indicative areas with foundation problems due to subsidence/groundwater
+version: "2024.1"
+
+source:
+  provider: RCE / Deltares
+  url: https://www.kcpf.nl/
+  atlas: https://www.klimaateffectatlas.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "KCPF, Deltares"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 100m
+
+temporal:
+  coverage: current
+  resolution: static
+
+variables:
+  foundation_type:
+    description: Predominant foundation type
+    units: category
+  risk_class:
+    description: Foundation problem risk class
+    units: category
+  wooden_piles:
+    description: Areas with wooden pile foundations
+    units: boolean
+  subsidence_sensitive:
+    description: Subsidence-sensitive areas
+    units: boolean
+  number_buildings_at_risk:
+    description: Buildings at risk
+    units: count
+
+foundation_types:
+  - wooden_piles
+  - concrete_piles
+  - shallow_foundation
+  - unknown
+
+tags:
+  - foundations
+  - subsidence
+  - buildings
+  - risk

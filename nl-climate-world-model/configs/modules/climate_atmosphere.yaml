@@ -1,0 +1,182 @@
+# Climate & Atmosphere Module Configuration (CLIM)
+# Layer 0 module - no upstream module dependencies
+
+module: climate_atmosphere
+id: clim
+version: "1.0.0"
+description: |
+  Core climate drivers from ERA5 reanalysis and KNMI'23 scenario projections.
+  Computes temperature, precipitation, and extreme indices for the Netherlands.
+  Provides scenario multipliers for downstream climate impact assessment.
+
+enabled: true
+order: 0  # First module in execution graph
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules: []  # No module dependencies (first in chain)
+
+downstream_consumers:
+  - module: air
+    uses: [nl.climate.windiness_index, nl.climate.stagnation_days]
+  - module: sea
+    uses: [nl.climate.scenario_multipliers]
+  - module: riv
+    uses: [nl.climate.precip_total, nl.climate.drought_index, nl.climate.heavy_rain_events]
+  - module: pold
+    uses: [nl.climate.precip_total, nl.climate.drought_index]
+  - module: gw
+    uses: [nl.climate.precip_total, nl.climate.drought_index]
+  - module: agri
+    uses: [nl.climate.t_mean, nl.climate.precip_total, nl.climate.heatwave_days, nl.climate.drought_index]
+  - module: built
+    uses: [nl.climate.heatwave_days, nl.climate.tropical_nights, nl.climate.heavy_rain_events]
+  - module: health
+    uses: [nl.climate.heatwave_days, nl.climate.tropical_nights, nl.climate.t_mean]
+  - module: energy
+    uses: [nl.climate.t_mean, nl.climate.heatwave_days]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  # Runtime/Calibration sources
+  - id: era5_single_levels
+    number: 1
+    role: [R, C]
+    variables: [t2m, tp, u10, v10, sp, ssrd]
+    description: ERA5 atmospheric reanalysis
+  - id: era5_land
+    number: 2
+    role: [R, C]
+    variables: [skt, swvl1, e, tp]
+    description: ERA5-Land high-resolution land surface
+  - id: worldbank_climate_nl
+    number: 3
+    role: [V, C]
+    description: World Bank climate portal for validation
+  - id: knmi23_racmo_userfriendly
+    number: 4
+    role: [P, R]
+    variables: [tas, pr, tasmax, tasmin, rsds, sfcWind]
+    description: KNMI'23 RACMO scenario grids
+  - id: knmi23_scenarios_tables
+    number: 5
+    role: [P, C]
+    description: KNMI'23 scenario lookup tables
+  - id: era5_daily_stats
+    number: 6
+    role: [R, C]
+    description: ERA5 pre-computed daily statistics
+  - id: knmi_extreme_stats
+    number: 7
+    role: [R, V]
+    description: KNMI historical extreme event statistics
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.climate.t_mean
+    type: grid
+    units: degC
+    temporal: yearly
+    description: Mean annual temperature
+  - id: nl.climate.precip_total
+    type: grid
+    units: mm/year
+    temporal: yearly
+    description: Total annual precipitation
+  - id: nl.climate.heatwave_days
+    type: grid
+    units: days/year
+    temporal: yearly
+    description: Heatwave days (KNMI definition)
+  - id: nl.climate.tropical_nights
+    type: grid
+    units: nights/year
+    temporal: yearly
+    description: Tropical nights (Tmin >= 20°C)
+  - id: nl.climate.heavy_rain_events
+    type: grid
+    units: days/year
+    temporal: yearly
+    description: Days with precip >= 20mm
+  - id: nl.climate.rx1day
+    type: grid
+    units: mm
+    temporal: yearly
+    description: Maximum 1-day precipitation
+  - id: nl.climate.rx5day
+    type: grid
+    units: mm
+    temporal: yearly
+    description: Maximum 5-day precipitation
+  - id: nl.climate.drought_index
+    type: grid
+    units: index
+    temporal: monthly
+    description: SPEI drought index
+  - id: nl.climate.windiness_index
+    type: grid
+    units: index
+    temporal: daily
+    description: Wind anomaly for AQ dispersion
+  - id: nl.climate.stagnation_days
+    type: grid
+    units: days/year
+    temporal: yearly
+    description: Atmospheric stagnation days
+  - id: nl.climate.scenario_multipliers
+    type: table
+    units: various
+    temporal: static
+    description: KNMI'23 scenario change factors
+
+# Parameters
+parameters:
+  # Temperature thresholds
+  heatwave:
+    threshold_degc: 30.0
+    severe_threshold_degc: 35.0
+    min_consecutive_days: 3
+    definition: "KNMI"  # or "WMO"
+  tropical_night:
+    threshold_degc: 20.0
+  frost_day:
+    threshold_degc: 0.0
+  
+  # Precipitation thresholds
+  extreme_precip:
+    threshold_mm_day: 20.0
+  
+  # Drought
+  drought:
+    index_type: "SPEI"  # Standardized Precipitation-Evapotranspiration Index
+    window_months: 3
+  
+  # PET calculation
+  pet:
+    method: "penman_monteith"
+    
+  # Scenario translation
+  scenario:
+    interpolation: "linear"
+    uncertainty_quantiles: [0.05, 0.5, 0.95]
+
+# Spatial settings
+spatial:
+  output_grid: "nl_1km"
+  aggregation_levels:
+    - national
+    - province
+    - municipality
+
+# Documentation
+documentation:
+  assumptions: "src/nlwm/references/assumptions/heatwave_definition.md"
+  equations: "src/nlwm/references/equations/climate_module_equations.md"
+  references:
+    - "hersbach_era5_2020"
+    - "knmi_klimaatscenarios_2023"

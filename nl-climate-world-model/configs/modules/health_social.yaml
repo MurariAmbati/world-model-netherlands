@@ -1,0 +1,146 @@
+# Health, Social & Demographic Module Configuration (HEALTH)
+# Layer 4 module
+
+module: health_social
+id: health
+version: "1.0.0"
+description: |
+  Population demographics, health impacts, and social vulnerability.
+  Computes climate-attributable mortality and healthcare system stress.
+
+enabled: true
+order: 4
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: air
+    inputs: [nl.air.no2_urban, nl.air.pm25_urban, nl.air.o3_summer]
+  - module: clim
+    inputs: [nl.climate.heatwave_days, nl.climate.tropical_nights]
+  - module: built
+    inputs: [nl.urban.heat_vulnerability_index, nl.urban.pluvial_vulnerability_index]
+  - module: flooddef
+    inputs: [nl.flooddef.people_exposed, nl.flooddef.flood_prob_by_ring]
+
+downstream_consumers:
+  - module: gov
+    uses: [nl.health.heat_excess_deaths, nl.health.air_pollution_deaths_index]
+  - module: econ
+    uses: [nl.health.system_stress_index]
+  - module: built
+    uses: [nl.demo.svi_base]
+  - module: flooddef
+    uses: [nl.demo.population_total, nl.demo.population_age_groups]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  - id: cbs_population
+    number: 69
+    role: [R]
+    variables: [total, age_groups, municipalities]
+  - id: cbs_population_forecast
+    number: 70
+    role: [P, R]
+    variables: [projections, scenarios]
+  - id: rivm_health
+    number: 71
+    role: [C, V]
+    variables: [heat_mortality, air_quality_health]
+  - id: rivm_heatwave_plan
+    number: 72
+    role: [C, P]
+    variables: [thresholds, effectiveness]
+  - id: rivm_tick_lyme
+    number: 73
+    role: [R, C]
+    variables: [cases, risk_areas]
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.demo.population_total
+    type: scalar
+    units: persons
+    description: Total population
+  - id: nl.demo.population_age_groups
+    type: table
+    units: persons
+    description: Population by age
+  - id: nl.demo.svi_base
+    type: grid
+    units: index
+    description: Social vulnerability index
+  - id: nl.health.heat_excess_deaths
+    type: scalar
+    units: deaths/year
+    description: Heat-related mortality
+  - id: nl.health.air_pollution_deaths_index
+    type: scalar
+    units: index
+    description: AQ mortality burden
+  - id: nl.health.flood_deaths_index
+    type: scalar
+    units: index
+    description: Flood mortality risk
+  - id: nl.health.flood_injuries_index
+    type: scalar
+    units: index
+    description: Flood injury risk
+  - id: nl.health.lyme_cases
+    type: scalar
+    units: cases/year
+    description: Lyme disease cases
+  - id: nl.health.mental_stress_index
+    type: scalar
+    units: index
+    description: Climate mental health
+  - id: nl.health.system_stress_index
+    type: table
+    units: index
+    description: Healthcare system stress
+
+parameters:
+  heat:
+    # Relative risk per degree above threshold
+    rr_heat_per_degc: 1.02
+    threshold_percentile: 95
+    lag_days: 3
+    adaptation_factor: 0.02  # annual reduction in vulnerability
+  
+  cold:
+    rr_cold_per_degc: 1.01
+    threshold_percentile: 5
+  
+  air_quality:
+    # PM2.5 concentration-response function
+    rr_pm25_per_10ug: 1.06
+    baseline_pm25_ug_m3: 12
+  
+  vulnerability:
+    elderly_threshold_age: 75
+    urban_heat_multiplier: 1.5
+    socioeconomic_vulnerability_weight: 0.3
+  
+  healthcare:
+    cost_per_heat_death_eur: 50000
+    cost_per_hospitalization_eur: 5000
+
+spatial:
+  output_grid: "nl_1km"
+  aggregation_levels:
+    - national
+    - province
+    - municipality
+    - ggd_region
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/pm25_rr_function.md"
+  equations: "src/nlwm/references/equations/health_module_equations.md"
+  references:
+    - "fischer_2021_heat_mortality"
+    - "who_air_quality_2021"

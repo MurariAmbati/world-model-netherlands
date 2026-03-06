@@ -1,0 +1,62 @@
+# Path configuration
+# Local paths, cache directories (no secrets)
+
+# Base paths (can be overridden by environment variables)
+base:
+  root: "${NLWM_ROOT:-.}"
+  data: "${NLWM_DATA:-./data}"
+  outputs: "${NLWM_OUTPUTS:-./outputs}"
+
+# Data lake structure
+data:
+  raw: "${base.data}/raw"
+  interim: "${base.data}/interim"
+  processed: "${base.data}/processed"
+  samples: "${base.data}/samples"
+  registry: "${base.data}/registry"
+
+# Output structure
+outputs:
+  runs: "${base.outputs}/runs"
+  reports: "${base.outputs}/reports"
+  cache: "${base.outputs}/.cache"
+
+# External data cache (for large datasets)
+cache:
+  enabled: true
+  path: "${NLWM_CACHE:-~/.cache/nlwm}"
+  max_size_gb: 50
+  ttl_days: 30
+
+# Processed artifact paths
+processed:
+  # Grids
+  nl_mask: "${data.processed}/grids/nl_mask_1km.zarr"
+  elevation: "${data.processed}/grids/ahn_1km.zarr"
+  landuse: "${data.processed}/grids/landuse_1km.zarr"
+  
+  # Vector layers
+  municipalities: "${data.processed}/admin/municipalities.gpkg"
+  provinces: "${data.processed}/admin/provinces.gpkg"
+  waterboards: "${data.processed}/admin/waterboards.gpkg"
+  dike_rings: "${data.processed}/admin/dike_rings.gpkg"
+  natura2000: "${data.processed}/nature/natura2000.gpkg"
+  
+  # Climate
+  era5_aggregates: "${data.processed}/climate/era5_nl_aggregates.parquet"
+  knmi23_multipliers: "${data.processed}/climate/knmi23_multipliers.parquet"
+  
+  # Socioeconomic
+  cbs_energy: "${data.processed}/socioeconomic/cbs_energy_balance.parquet"
+  cbs_population: "${data.processed}/socioeconomic/cbs_population_forecast.parquet"
+
+# Temporary paths
+temp:
+  downloads: "${cache.path}/downloads"
+  processing: "${cache.path}/processing"
+
+# API credentials paths (loaded from environment)
+credentials:
+  cdsapi: "${HOME}/.cdsapirc"
+  pdok: null  # no auth needed
+  cbs: null   # no auth needed

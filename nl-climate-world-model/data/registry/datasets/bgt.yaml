@@ -1,0 +1,43 @@
+# BGT - Basisregistratie Grootschalige Topografie
+name: bgt
+description: Large-scale topographic base map of the Netherlands
+version: "2024.1"
+
+source:
+  provider: Kadaster / SVB-BGT
+  url: https://www.kadaster.nl/zakelijk/registraties/basisregistraties/bgt
+  pdok: https://service.pdok.nl/lv/bgt/
+  doi: null
+
+license:
+  id: cc0
+  attribution: "Kadaster, CC0"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 1:500 - 1:5000
+
+temporal:
+  coverage: current
+  resolution: continuous
+
+object_types:
+  - wegdeel (road surface)
+  - ondersteunendwegdeel (road support)
+  - spoor (railway)
+  - onbegroeidterreindeel (bare ground)
+  - begroeidterreindeel (vegetation)
+  - waterdeel (water)
+  - ondersteunendwaterdeel (water support)
+  - pand (building)
+  - overigbouwwerk (other structure)
+  - kunstwerkdeel (civil engineering work)
+  - scheiding (separation)
+  - functioneelgebied (functional area)
+
+tags:
+  - topography
+  - base-map
+  - BGT
+  - Kadaster

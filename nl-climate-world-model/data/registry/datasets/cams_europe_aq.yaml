@@ -1,0 +1,87 @@
+# CAMS European Air Quality Reanalysis
+
+id: cams_europe_aq
+title: "CAMS European Air Quality Reanalysis"
+description: |
+  Copernicus Atmosphere Monitoring Service (CAMS) European air quality
+  reanalysis providing consistent atmospheric composition data including
+  particulate matter, ozone, and nitrogen dioxide.
+
+provider:
+  name: "Copernicus Atmosphere Monitoring Service (ECMWF)"
+  url: "https://atmosphere.copernicus.eu/"
+
+source_url: "https://ads.atmosphere.copernicus.eu/"
+
+license_id: "copernicus_cams"
+
+access:
+  type: "api"
+  auth: "cdsapi"
+  endpoint: "cams-europe-air-quality-reanalyses"
+  requires_account: true
+
+citation:
+  bibtex_key: "cams_air_quality_2022"
+  text: |
+    CAMS (2022). CAMS European air quality reanalyses.
+    Copernicus Atmosphere Monitoring Service.
+
+spatial:
+  crs: "EPSG:4326"
+  resolution: "0.1deg"
+  resolution_km: 11
+  extent:
+    europe:
+      west: -25
+      east: 45
+      south: 30
+      north: 72
+
+temporal:
+  start: "2013-01-01"
+  end: "present"
+  timestep: "hourly"
+
+variables:
+  - id: "pm2p5"
+    standard_name: "mass_concentration_of_pm2p5_ambient_aerosol_in_air"
+    long_name: "PM2.5"
+    units: "ug m-3"
+    
+  - id: "pm10"
+    standard_name: "mass_concentration_of_pm10_ambient_aerosol_in_air"
+    long_name: "PM10"
+    units: "ug m-3"
+    
+  - id: "no2"
+    standard_name: "mass_concentration_of_nitrogen_dioxide_in_air"
+    long_name: "Nitrogen dioxide"
+    units: "ug m-3"
+    
+  - id: "o3"
+    standard_name: "mass_concentration_of_ozone_in_air"
+    long_name: "Ozone"
+    units: "ug m-3"
+
+processing:
+  raw_assets:
+    - kind: "netcdf"
+      path_pattern: "data/raw/cams/{year}/cams_eu_aq_{year}{month:02d}.nc"
+      
+  processed_assets:
+    - kind: "parquet"
+      path: "data/processed/air_quality/cams_nl_daily.parquet"
+
+quality:
+  checks:
+    - name: "range_checks"
+      rules:
+        pm2p5: [0, 500]
+        pm10: [0, 1000]
+        no2: [0, 500]
+        o3: [0, 300]
+
+notes:
+  - "Resolution may be too coarse for local air quality assessment"
+  - "Consider combining with RIVM measurements for validation"

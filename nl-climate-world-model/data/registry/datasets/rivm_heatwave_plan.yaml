@@ -1,0 +1,57 @@
+# RIVM National Heat Plan
+name: rivm_heatwave_plan
+description: RIVM National Heat Plan and heatwave thresholds
+version: "2023"
+
+source:
+  provider: RIVM
+  url: https://www.rivm.nl/hitte/nationaal-hitteplan
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "RIVM"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/regional
+
+temporal:
+  coverage: current
+  resolution: event-based
+
+thresholds:
+  heatwave_definition:
+    min_days: 5
+    min_temp_25: 5  # days ≥25°C
+    min_temp_30: 3  # days ≥30°C
+  alert_threshold:
+    daytime_max: 27  # °C sustained
+    nighttime_min: 18  # °C sustained
+    duration_days: 3
+
+variables:
+  heat_mortality:
+    description: Excess mortality during heatwaves
+    units: deaths
+  vulnerable_population:
+    description: Heat-vulnerable population estimate
+    units: count
+  cooling_centers:
+    description: Available cooling shelters
+    units: count
+  alert_status:
+    description: Current heatwave alert level
+    units: category
+
+alert_levels:
+  - green
+  - yellow
+  - orange
+  - red
+
+tags:
+  - heatwave
+  - health
+  - RIVM
+  - heat-plan

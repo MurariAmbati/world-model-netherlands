@@ -1,0 +1,119 @@
+# TenneT Energy Grid Data
+# Dutch electricity transmission system operator
+
+name: tennet_energy
+description: Electricity grid data, renewable generation, and energy system statistics from TenneT
+version: "2025.1"
+
+source:
+  provider: TenneT TSO B.V.
+  url: https://www.tennet.eu/
+  transparency: https://www.tennet.org/english/operational_management/export_data.aspx
+  entsoe: https://transparency.entsoe.eu/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "TenneT TSO B.V."
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: bidding_zone
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2015, 2025]
+  resolution: 15min / hourly / yearly
+  reference_period: current
+
+variables:
+  total_load:
+    long_name: Total electricity load
+    standard_name: electricity_load
+    units: MW
+    description: Total electricity demand
+
+  wind_generation:
+    long_name: Wind power generation
+    standard_name: wind_power
+    units: MW
+    description: Electricity from wind turbines
+
+  solar_generation:
+    long_name: Solar power generation
+    standard_name: solar_power
+    units: MW
+    description: Electricity from solar PV
+
+  conventional_generation:
+    long_name: Conventional generation
+    standard_name: conventional_power
+    units: MW
+    description: Electricity from fossil fuel plants
+
+  import_export:
+    long_name: Cross-border flows
+    standard_name: interconnector_flow
+    units: MW
+    description: Import/export to neighboring countries
+
+  system_imbalance:
+    long_name: System imbalance
+    standard_name: system_imbalance
+    units: MW
+    description: Difference between scheduled and actual
+
+  day_ahead_price:
+    long_name: Day-ahead electricity price
+    standard_name: electricity_price_da
+    units: EUR/MWh
+    description: Day-ahead market price
+
+  installed_capacity_wind:
+    long_name: Installed wind capacity
+    standard_name: wind_capacity
+    units: MW
+    description: Total installed wind power capacity
+
+  installed_capacity_solar:
+    long_name: Installed solar capacity
+    standard_name: solar_capacity
+    units: MW
+    description: Total installed solar PV capacity
+
+  curtailment:
+    long_name: Renewable curtailment
+    standard_name: curtailment
+    units: MWh
+    description: Curtailed renewable generation
+
+  grid_losses:
+    long_name: Transmission losses
+    standard_name: grid_losses
+    units: MWh
+    description: Energy lost in transmission
+
+processing:
+  download:
+    method: sftp
+    format: csv
+    authentication: api_key
+  
+  transform:
+    - parse_timestamps
+    - aggregate_hourly
+    - calculate_capacity_factors
+
+quality:
+  completeness: 0.99
+  accuracy: metered
+  update_frequency: 15min
+  last_updated: "2025-01-01"
+
+tags:
+  - energy
+  - electricity
+  - grid
+  - renewables
+  - TenneT

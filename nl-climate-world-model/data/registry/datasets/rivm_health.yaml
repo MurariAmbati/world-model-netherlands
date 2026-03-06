@@ -1,0 +1,100 @@
+# RIVM Public Health Data
+# Dutch National Institute for Public Health and the Environment
+
+name: rivm_health
+description: Public health statistics including mortality, disease incidence, and health indicators from RIVM
+version: "2025.1"
+
+source:
+  provider: RIVM (Rijksinstituut voor Volksgezondheid en Milieu)
+  url: https://www.rivm.nl/en/health-data
+  api: https://statline.rivm.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "RIVM, Rijksinstituut voor Volksgezondheid en Milieu"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: municipality
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [1995, 2024]
+  resolution: yearly
+  reference_period: "1991-2020"
+
+variables:
+  heat_mortality:
+    long_name: Heat-related excess mortality
+    standard_name: heat_mortality_count
+    units: deaths/year
+    description: Excess deaths during heat waves
+
+  respiratory_admissions:
+    long_name: Respiratory hospital admissions
+    standard_name: respiratory_hospital_admissions
+    units: admissions/year
+    description: Hospital admissions for respiratory conditions
+
+  cardiovascular_mortality:
+    long_name: Cardiovascular mortality rate
+    standard_name: cardiovascular_mortality_rate
+    units: deaths/100000/year
+    description: Death rate from cardiovascular disease
+
+  life_expectancy:
+    long_name: Life expectancy at birth
+    standard_name: life_expectancy
+    units: years
+    description: Average life expectancy
+
+  healthy_life_years:
+    long_name: Healthy life years
+    standard_name: healthy_life_expectancy
+    units: years
+    description: Years of life in good health
+
+  air_pollution_deaths:
+    long_name: Air pollution attributable deaths
+    standard_name: air_pollution_mortality
+    units: deaths/year
+    description: Deaths attributable to air pollution exposure
+
+  lyme_disease_incidence:
+    long_name: Lyme disease incidence
+    standard_name: lyme_incidence
+    units: cases/100000/year
+    description: Tick-borne Lyme disease cases
+
+  west_nile_cases:
+    long_name: West Nile virus cases
+    standard_name: west_nile_incidence
+    units: cases/year
+    description: West Nile virus infections
+
+processing:
+  download:
+    method: api
+    format: json
+    authentication: none
+  
+  transform:
+    - aggregate_to_municipality
+    - standardize_units
+    - fill_missing_interpolate
+
+quality:
+  completeness: 0.95
+  accuracy: high
+  update_frequency: yearly
+  last_updated: "2024-12-01"
+
+tags:
+  - health
+  - mortality
+  - disease
+  - public-health
+  - RIVM

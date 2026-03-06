@@ -1,0 +1,88 @@
+"""Climate & Atmosphere indicator definitions."""
+
+CLIMATE_INDICATORS = {
+    "climate.t_mean": {
+        "description": "Annual mean temperature",
+        "units": "degC",
+        "geography": "national",
+        "baseline": 10.5,
+        "source": "ERA5 / KNMI'23",
+    },
+    "climate.t_max_summer": {
+        "description": "Summer maximum temperature",
+        "units": "degC",
+        "geography": "national",
+        "baseline": 22.0,
+        "source": "ERA5",
+    },
+    "climate.t_min_winter": {
+        "description": "Winter minimum temperature",
+        "units": "degC",
+        "geography": "national",
+        "baseline": 0.5,
+        "source": "ERA5",
+    },
+    "climate.precip_annual": {
+        "description": "Annual total precipitation",
+        "units": "mm",
+        "geography": "national",
+        "baseline": 850,
+        "source": "ERA5 / KNMI'23",
+    },
+    "climate.precip_summer": {
+        "description": "Summer (JJA) total precipitation",
+        "units": "mm",
+        "geography": "national",
+        "baseline": 225,
+        "source": "ERA5 / KNMI'23",
+    },
+    "climate.precip_winter": {
+        "description": "Winter (DJF) total precipitation",
+        "units": "mm",
+        "geography": "national",
+        "baseline": 220,
+        "source": "ERA5 / KNMI'23",
+    },
+    "climate.heatwave_days": {
+        "description": "Number of heatwave days per year (Tmax > 30C for 3+ days)",
+        "units": "days",
+        "geography": "national",
+        "baseline": 8,
+        "source": "ERA5 / KNMI'23",
+    },
+    "climate.frost_days": {
+        "description": "Number of frost days per year (Tmin < 0C)",
+        "units": "days",
+        "geography": "national",
+        "baseline": 55,
+        "source": "ERA5",
+    },
+    "climate.tropical_nights": {
+        "description": "Number of tropical nights (Tmin > 20C)",
+        "units": "days",
+        "geography": "national",
+        "baseline": 2,
+        "source": "ERA5 / KNMI'23",
+    },
+    "climate.drought_index": {
+        "description": "Standardized drought index (SPI-like, negative = drier)",
+        "units": "dimensionless",
+        "geography": "national",
+        "baseline": 0.0,
+        "source": "derived",
+    },
+    "climate.aqi": {
+        "description": "Air quality index (Dutch 1-12 scale, lower = better)",
+        "units": "dimensionless",
+        "geography": "national",
+        "baseline": 5.0,
+        "source": "CAMS / RIVM",
+    },
+    "climate.delta_t": {
+        "description": "Temperature change relative to 1991-2020 baseline",
+        "units": "degC",
+        "geography": "national",
+        "baseline": 0.0,
+        "source": "KNMI'23",
+    },
+}

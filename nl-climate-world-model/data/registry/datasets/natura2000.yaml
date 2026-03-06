@@ -1,0 +1,114 @@
+# Natura 2000 Protected Areas
+# European nature conservation network
+
+name: natura2000
+description: Natura 2000 protected nature areas and conservation targets for the Netherlands
+version: "2024.1"
+
+source:
+  provider: Ministry of Agriculture, Nature and Food Quality (LNV)
+  url: https://www.natura2000.nl/
+  pdok: https://service.pdok.nl/rvo/natura2000/
+  eea: https://www.eea.europa.eu/data-and-maps/data/natura-14
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Ministerie van LNV, EEA"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: site boundary
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2004, 2024]
+  resolution: site designation
+  reference_period: current
+
+variables:
+  site_area:
+    long_name: Protected area size
+    standard_name: protected_area
+    units: ha
+    description: Total area of Natura 2000 site
+
+  habitat_types:
+    long_name: Habitat types present
+    standard_name: habitat_type_list
+    units: category list
+    description: EU habitat directive habitat types
+
+  species_present:
+    long_name: Protected species
+    standard_name: species_list
+    units: category list
+    description: Species protected under directives
+
+  conservation_status:
+    long_name: Conservation status
+    standard_name: conservation_status
+    units: category
+    description: Favorable/unfavorable status
+
+  nitrogen_sensitive:
+    long_name: Nitrogen sensitivity
+    standard_name: nitrogen_sensitivity
+    units: boolean
+    description: Whether site is nitrogen-sensitive
+
+  critical_load:
+    long_name: Critical nitrogen load
+    standard_name: critical_nitrogen_load
+    units: kg N/ha/year
+    description: Maximum tolerable nitrogen deposition
+
+  water_dependent:
+    long_name: Water dependency
+    standard_name: water_dependent
+    units: boolean
+    description: Whether site depends on water conditions
+
+  climate_vulnerability:
+    long_name: Climate vulnerability index
+    standard_name: climate_vulnerability
+    units: index
+    description: Vulnerability to climate change impacts
+
+sites:
+  - code: NL1000001
+    name: Waddenzee
+    area_ha: 272891
+    
+  - code: NL2000001
+    name: Duinen en Lage Land Texel
+    area_ha: 4188
+    
+  - code: NL9801001
+    name: Veluwe
+    area_ha: 91200
+
+processing:
+  download:
+    method: wfs
+    format: geopackage
+    authentication: none
+  
+  transform:
+    - clip_to_netherlands
+    - join_conservation_objectives
+    - calculate_buffer_zones
+
+quality:
+  completeness: 1.0
+  accuracy: legally_defined
+  update_frequency: as_needed
+  last_updated: "2024-01-15"
+
+tags:
+  - nature
+  - biodiversity
+  - conservation
+  - Natura2000
+  - habitat

@@ -1,0 +1,90 @@
+# RWS Waterdata - Rijkswaterstaat Water Measurements
+
+id: rws_waterdata
+title: "Rijkswaterstaat Waterdata"
+description: |
+  Water level measurements, discharge data, and water quality from
+  Rijkswaterstaat monitoring stations across the Netherlands.
+
+provider:
+  name: "Rijkswaterstaat"
+  url: "https://www.rijkswaterstaat.nl/"
+
+source_url: "https://waterdata.rws.nl/"
+
+license_id: "nl_open_data"
+
+access:
+  type: "api"
+  auth: null
+  endpoint: "https://waterdata.rws.nl/api/"
+  requires_account: false
+  documentation: "https://waterdata.rws.nl/api/help"
+
+citation:
+  text: |
+    Rijkswaterstaat (2024). Waterdata.
+    https://waterdata.rws.nl/
+
+spatial:
+  crs: "EPSG:28992"
+  type: "point_stations"
+  extent:
+    nl:
+      west: 3.37
+      east: 7.21
+      south: 50.75
+      north: 53.47
+  key_stations:
+    - id: "HOEK"
+      name: "Hoek van Holland"
+      type: "sea"
+    - id: "LOBI"
+      name: "Lobith"
+      type: "river_rhine"
+    - id: "BORG"
+      name: "Borgharen"
+      type: "river_meuse"
+
+temporal:
+  start: "1900-01-01"
+  end: "present"
+  timestep: "10min"
+  historical_frequency: "daily"
+
+variables:
+  - id: "WATHTE"
+    description: "Water height"
+    units: "cm"
+    reference: "NAP"
+    
+  - id: "WINDSHD"
+    description: "Wind speed"
+    units: "m s-1"
+    
+  - id: "Q"
+    description: "Discharge"
+    units: "m3 s-1"
+    stations: ["LOBI", "BORG"]
+
+processing:
+  raw_assets:
+    - kind: "json"
+      path_pattern: "data/raw/rws/waterdata/{station}_{year}.json"
+      
+  processed_assets:
+    - kind: "parquet"
+      path: "data/processed/water/rws_water_levels.parquet"
+    - kind: "parquet"
+      path: "data/processed/water/rws_discharge.parquet"
+
+quality:
+  checks:
+    - name: "station_coverage"
+      description: "Key stations have data"
+    - name: "gap_detection"
+      max_gap_hours: 24
+
+notes:
+  - "NAP = Normaal Amsterdams Peil (reference datum)"
+  - "Sea level rise tracking requires correction for land subsidence"

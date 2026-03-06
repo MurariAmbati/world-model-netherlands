@@ -1,0 +1,46 @@
+# LIWO - Landelijk Informatiesysteem Water en Overstromingen
+name: liwo_flood
+description: National flood information system with flood scenarios and consequences
+version: "2024.1"
+
+source:
+  provider: Rijkswaterstaat / IenW
+  url: https://basisinformatie-overstromingen.nl/liwo/
+  viewer: https://www.helpdeskwater.nl/onderwerpen/waterveiligheid/liwo/
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Rijkswaterstaat, LIWO"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 50m grid
+
+temporal:
+  coverage: scenario-based
+  scenarios: [current, 2050, 2100]
+
+variables:
+  max_water_depth:
+    description: Maximum flood water depth
+    units: m
+  arrival_time:
+    description: Time until flooding arrives
+    units: hours
+  flow_velocity:
+    description: Maximum flow velocity
+    units: m/s
+  economic_damage:
+    description: Expected economic damage
+    units: EUR/m2
+  casualties:
+    description: Expected casualties
+    units: persons
+
+tags:
+  - flood
+  - water-safety
+  - LIWO
+  - scenarios

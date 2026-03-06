@@ -1,0 +1,42 @@
+# World Bank Climate Knowledge Portal - Netherlands
+name: worldbank_climate_nl
+description: World Bank Climate Knowledge Portal historical climatology for Netherlands
+version: "2024.1"
+
+source:
+  provider: World Bank Group
+  url: https://climateknowledgeportal.worldbank.org/country/netherlands
+  api: https://climateknowledgeportal.worldbank.org/api/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "World Bank Climate Knowledge Portal"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:4326
+  resolution: country/province
+
+temporal:
+  coverage: [1901, 2020]
+  resolution: monthly/yearly
+
+variables:
+  tas:
+    long_name: Mean temperature
+    units: degC
+  tasmax:
+    long_name: Maximum temperature
+    units: degC
+  tasmin:
+    long_name: Minimum temperature
+    units: degC
+  pr:
+    long_name: Precipitation
+    units: mm
+
+tags:
+  - climate
+  - historical
+  - World-Bank

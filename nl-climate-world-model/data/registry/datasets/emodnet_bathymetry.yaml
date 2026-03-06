@@ -1,0 +1,40 @@
+# EMODnet Bathymetry - North Sea
+name: emodnet_bathymetry
+description: EMODnet bathymetry data for the North Sea
+version: "2022"
+
+source:
+  provider: EMODnet
+  url: https://emodnet.ec.europa.eu/en/bathymetry
+  portal: https://portal.emodnet-bathymetry.eu/
+  doi: "10.12770/ff3aff8a-cff1-44a3-a2c8-1910bf109f85"
+
+license:
+  id: cc-by-4.0
+  attribution: "EMODnet Bathymetry Consortium"
+
+spatial:
+  coverage: North Sea
+  crs: EPSG:4326
+  resolution: 1/16 arc-minute (~115m)
+
+temporal:
+  coverage: composite
+  resolution: static
+
+variables:
+  depth:
+    description: Water depth below sea level
+    units: m
+  source_id:
+    description: Source dataset identifier
+    units: category
+  uncertainty:
+    description: Depth uncertainty
+    units: m
+
+tags:
+  - bathymetry
+  - North-Sea
+  - marine
+  - EMODnet

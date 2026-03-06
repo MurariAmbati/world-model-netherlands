@@ -1,0 +1,124 @@
+# License Definitions
+# Compatibility notes and attribution requirements
+
+licenses:
+  # =========================================================================
+  # COPERNICUS LICENSES
+  # =========================================================================
+  
+  copernicus_cds:
+    name: "Copernicus Climate Data Store License"
+    spdx_id: null
+    url: "https://cds.climate.copernicus.eu/api/v2/terms/static/licence-to-use-copernicus-products.pdf"
+    commercial_use: true
+    modification: true
+    attribution_required: true
+    attribution_text: |
+      Contains modified Copernicus Climate Change Service information [year].
+      Neither the European Commission nor ECMWF is responsible for any use 
+      that may be made of the Copernicus information or data it contains.
+    datasets:
+      - era5_single_levels
+      
+  copernicus_cams:
+    name: "Copernicus Atmosphere Monitoring Service License"
+    spdx_id: null
+    url: "https://ads.atmosphere.copernicus.eu/api/v2/terms/static/licence-to-use-copernicus-products.pdf"
+    commercial_use: true
+    modification: true
+    attribution_required: true
+    attribution_text: |
+      Contains modified Copernicus Atmosphere Monitoring Service information [year].
+    datasets:
+      - cams_europe_aq
+
+  # =========================================================================
+  # DUTCH OPEN DATA LICENSES
+  # =========================================================================
+  
+  nl_open_data:
+    name: "Dutch Open Data License"
+    spdx_id: null
+    url: "https://data.overheid.nl/licenties-voor-hergebruik"
+    commercial_use: true
+    modification: true
+    attribution_required: true
+    attribution_text: "Bron: [provider name]"
+    datasets:
+      - rws_waterdata
+      - bro_gld
+
+  knmi_open:
+    name: "KNMI Open Data"
+    spdx_id: null
+    url: "https://www.knmi.nl/"
+    commercial_use: true
+    modification: true
+    attribution_required: true
+    attribution_text: "Bron: KNMI"
+    datasets:
+      - knmi23_racmo_userfriendly
+      - knmi_daggegevens
+
+  # =========================================================================
+  # CREATIVE COMMONS LICENSES
+  # =========================================================================
+  
+  cc0:
+    name: "Creative Commons Zero (Public Domain)"
+    spdx_id: "CC0-1.0"
+    url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    commercial_use: true
+    modification: true
+    attribution_required: false
+    datasets:
+      - pdok_ahn
+      - pdok_bgt
+
+  cc_by_4.0:
+    name: "Creative Commons Attribution 4.0"
+    spdx_id: "CC-BY-4.0"
+    url: "https://creativecommons.org/licenses/by/4.0/"
+    commercial_use: true
+    modification: true
+    attribution_required: true
+    attribution_text: "Licensed under CC BY 4.0. Source: [provider]"
+    datasets:
+      - cbs_statline_energy
+      - cbs_statline_economy
+      - cbs_population
+
+  cc_by_sa_4.0:
+    name: "Creative Commons Attribution-ShareAlike 4.0"
+    spdx_id: "CC-BY-SA-4.0"
+    url: "https://creativecommons.org/licenses/by-sa/4.0/"
+    commercial_use: true
+    modification: true
+    share_alike: true
+    attribution_required: true
+
+  # =========================================================================
+  # COMPATIBILITY MATRIX
+  # =========================================================================
+  
+compatibility_notes:
+  - note: "CC0 is compatible with all other licenses"
+  - note: "CC-BY-SA derived works must be shared under same license"
+  - note: "Copernicus licenses require specific attribution format"
+  - note: "Dutch government data is generally open but check specific terms"
+
+# =========================================================================
+# ATTRIBUTION REQUIREMENTS FOR MODEL OUTPUTS
+# =========================================================================
+
+model_output_attribution:
+  required_mentions:
+    - "ERA5 data from Copernicus Climate Change Service"
+    - "KNMI'23 climate scenarios from KNMI"
+    - "Statistics from CBS StatLine"
+    - "Water data from Rijkswaterstaat"
+    - "Elevation data from AHN/PDOK"
+  
+  recommended_format: |
+    Data sources: ERA5 (Copernicus C3S), KNMI'23 climate scenarios,
+    CBS StatLine, Rijkswaterstaat, PDOK/AHN.

@@ -1,0 +1,48 @@
+# Naturalis Biodiversity Data Services
+name: naturalis_biodiversity
+description: Species observation data from Naturalis Biodiversity Center
+version: "2024.1"
+
+source:
+  provider: Naturalis Biodiversity Center
+  url: https://www.naturalis.nl/en/science/biodiversity-data-services
+  gbif: https://www.gbif.org/
+  ndff: https://www.ndff.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Naturalis Biodiversity Center"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: point/1km grid
+
+temporal:
+  coverage: [1900, 2024]
+  resolution: observation date
+
+variables:
+  species_name:
+    description: Scientific species name
+    units: text
+  observation_date:
+    description: Date of observation
+    units: date
+  location:
+    description: Observation location
+    units: point
+  observation_type:
+    description: Type of observation
+    units: category
+  abundance:
+    description: Number observed
+    units: count
+
+tags:
+  - biodiversity
+  - species
+  - observations
+  - Naturalis
+  - GBIF

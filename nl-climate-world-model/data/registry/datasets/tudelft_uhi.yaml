@@ -1,0 +1,40 @@
+# TU Delft UHI max - Urban Heat Island
+name: tudelft_uhi
+description: TU Delft maximum Urban Heat Island intensity at 5m resolution
+version: "2020"
+
+source:
+  provider: TU Delft
+  url: https://research.tudelft.nl/
+  data: https://data.4tu.nl/
+  doi: "10.4121/14145588"
+
+license:
+  id: cc-by-4.0
+  attribution: "TU Delft"
+
+spatial:
+  coverage: Netherlands (built-up areas)
+  crs: EPSG:28992
+  resolution: 5m
+
+temporal:
+  coverage: 2020
+  resolution: static
+
+variables:
+  uhi_max:
+    description: Maximum UHI intensity
+    units: K
+  uhi_day:
+    description: Daytime UHI intensity
+    units: K
+  uhi_night:
+    description: Nighttime UHI intensity
+    units: K
+
+tags:
+  - urban
+  - heat
+  - UHI
+  - TU-Delft

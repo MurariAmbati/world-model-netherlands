@@ -1,0 +1,59 @@
+# CBS Tourism Satellite Account
+name: cbs_tourism
+description: CBS Tourism Satellite Account and visitor statistics
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/
+  nbtc: https://www.nbtc.nl/nl/homepage.htm
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/province
+
+temporal:
+  coverage: [2000, 2023]
+  resolution: yearly
+
+variables:
+  tourist_arrivals:
+    description: International tourist arrivals
+    units: million
+  overnight_stays:
+    description: Total overnight stays
+    units: million
+  tourism_gdp:
+    description: Tourism contribution to GDP
+    units: billion EUR
+  tourism_employment:
+    description: Tourism sector employment
+    units: FTE
+  tourism_spending:
+    description: Total tourism expenditure
+    units: billion EUR
+
+accommodation_types:
+  - hotels
+  - vacation_rentals
+  - camping
+  - bed_and_breakfast
+  - group_accommodations
+
+top_markets:
+  - Germany
+  - Belgium
+  - United Kingdom
+  - United States
+  - France
+
+tags:
+  - tourism
+  - visitors
+  - hospitality
+  - CBS

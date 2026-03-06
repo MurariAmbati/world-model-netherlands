@@ -1,0 +1,1295 @@
+# Module Wiring Configuration
+# Defines the complete dependency graph between all 15 modules
+# Each module specifies: datasets → outputs → downstream consumers
+
+metadata:
+  version: "1.0.0"
+  description: Complete module wiring specification
+  total_modules: 15
+  execution_order:
+    - clim      # Layer 0: No module dependencies
+    - air       # Layer 1: Depends on CLIM
+    - sea       # Layer 1: Depends on CLIM
+    - riv       # Layer 1: Depends on CLIM
+    - gw        # Layer 1: Depends on CLIM
+    - pold      # Layer 2: Depends on CLIM, RIV, SEA
+    - land      # Layer 2: Depends on GW
+    - flooddef  # Layer 2: Depends on SEA, RIV
+    - built     # Layer 2: Depends on GW, POLD
+    - agri      # Layer 3: Depends on CLIM, LAND, GW
+    - energy    # Layer 3: Depends on BUILT, AGRI
+    - trans     # Layer 3: Depends on ENERGY
+    - econ      # Layer 4: Depends on multiple
+    - health    # Layer 4: Depends on multiple
+    - gov       # Layer 5: Depends on all
+
+# =============================================================================
+# B1) CLIMATE & ATMOSPHERE MODULE (CLIM)
+# =============================================================================
+clim:
+  id: clim
+  name: Climate & Atmosphere
+  description: Core climate drivers from ERA5 and KNMI'23 scenarios
+  
+  direct_datasets:
+    - id: era5_single_levels
+      number: 1
+      role: [R, C]
+      variables: [t2m, tp, u10, v10, sp]
+    - id: era5_land
+      number: 2
+      role: [R, C]
+      variables: [skt, swvl1, e]
+    - id: worldbank_climate_nl
+      number: 3
+      role: [V, C]
+    - id: knmi23_racmo_userfriendly
+      number: 4
+      role: [P, R]
+      variables: [tas, pr, tasmax, tasmin]
+    - id: knmi23_scenarios_tables
+      number: 5
+      role: [P, C]
+    - id: era5_daily_stats
+      number: 6
+      role: [R, C]
+    - id: knmi_extreme_stats
+      number: 7
+      role: [R, V]
+      
+  upstream_modules: []  # No module dependencies
+  
+  outputs:
+    - id: nl.climate.t_mean
+      type: grid
+      units: degC
+      description: Mean annual temperature
+    - id: nl.climate.precip_total
+      type: grid
+      units: mm/year
+      description: Total annual precipitation
+    - id: nl.climate.heatwave_days
+      type: grid
+      units: days/year
+      description: Heatwave days (KNMI definition)
+    - id: nl.climate.tropical_nights
+      type: grid
+      units: nights/year
+      description: Tropical nights (Tmin >= 20°C)
+    - id: nl.climate.heavy_rain_events
+      type: grid
+      units: days/year
+      description: Days with precip >= 20mm
+    - id: nl.climate.rx1day
+      type: grid
+      units: mm
+      description: Maximum 1-day precipitation
+    - id: nl.climate.rx5day
+      type: grid
+      units: mm
+      description: Maximum 5-day precipitation
+    - id: nl.climate.drought_index
+      type: grid
+      units: index
+      description: SPEI drought index
+    - id: nl.climate.windiness_index
+      type: grid
+      units: index
+      description: Wind anomaly for AQ dispersion
+    - id: nl.climate.stagnation_days
+      type: grid
+      units: days/year
+      description: Atmospheric stagnation days
+    - id: nl.climate.scenario_multipliers
+      type: table
+      units: various
+      description: KNMI'23 scenario change factors
+      
+  downstream_consumers:
+    - module: air
+      uses: [windiness_index, stagnation_days]
+    - module: sea
+      uses: [scenario_multipliers]
+    - module: riv
+      uses: [precip_total, drought_index, heavy_rain_events]
+    - module: pold
+      uses: [precip_total, drought_index]
+    - module: gw
+      uses: [precip_total, drought_index]
+    - module: agri
+      uses: [t_mean, precip_total, heatwave_days, drought_index]
+    - module: built
+      uses: [heatwave_days, tropical_nights, heavy_rain_events]
+    - module: health
+      uses: [heatwave_days, tropical_nights, t_mean]
+    - module: energy
+      uses: [t_mean, heatwave_days]  # capacity factors
+
+# =============================================================================
+# B2) AIR QUALITY MODULE (AIR)
+# =============================================================================
+air:
+  id: air
+  name: Air Quality
+  description: Air quality concentrations and health-relevant indices
+  
+  direct_datasets:
+    - id: lotos_euros_aq
+      number: 8
+      role: [R, C, V]
+      variables: [no2, pm25, pm10, o3]
+    - id: cams_europe_aq
+      number: 9
+      role: [R, V]
+      variables: [no2, pm25, pm10, o3]
+    - id: cams_aq_forecast
+      number: 10
+      role: [V, R]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [nl.climate.windiness_index, nl.climate.stagnation_days]
+      
+  outputs:
+    - id: nl.air.no2_urban
+      type: grid
+      units: µg/m³
+      description: Urban NO2 annual mean
+    - id: nl.air.pm25_urban
+      type: grid
+      units: µg/m³
+      description: Urban PM2.5 annual mean
+    - id: nl.air.pm10_urban
+      type: grid
+      units: µg/m³
+      description: Urban PM10 annual mean
+    - id: nl.air.o3_summer
+      type: grid
+      units: µg/m³·days
+      description: Summer ozone SOMO35
+    - id: nl.air.air_quality_index
+      type: grid
+      units: index
+      description: Composite AQ index (1-10)
+    - id: nl.air.alert_days
+      type: scalar
+      units: days/year
+      description: Days with AQ alerts
+      
+  downstream_consumers:
+    - module: health
+      uses: [no2_urban, pm25_urban, pm10_urban, o3_summer]
+    - module: gov
+      uses: [air_quality_index, alert_days]
+    - module: built
+      uses: [pm25_urban, no2_urban]
+
+# =============================================================================
+# B3) SEA LEVEL & COASTAL MODULE (SEA)
+# =============================================================================
+sea:
+  id: sea
+  name: Sea Level & Coastal
+  description: Sea level rise, storm surge, and coastal hazards
+  
+  direct_datasets:
+    - id: rws_waterdata
+      number: 11
+      role: [R, C]
+      variables: [water_level, tide]
+    - id: rws_coastal_extremes
+      number: 22
+      role: [R, C]
+      variables: [extreme_levels]
+    - id: delta_slr_projections
+      number: 23
+      role: [P, R]
+      variables: [slr_by_scenario]
+    - id: emodnet_bathymetry
+      number: 24
+      role: [C, V]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [nl.climate.scenario_multipliers]
+      
+  outputs:
+    - id: nl.sea.slr_cm
+      type: scalar
+      units: cm
+      description: Sea level rise vs reference
+    - id: nl.coast.extreme_level_by_returnperiod
+      type: table
+      units: m+NAP
+      description: Extreme water level by RP
+    - id: nl.coast.overtopping_prob_by_ring
+      type: table
+      units: probability
+      description: Dike overtopping probability
+    - id: nl.coast.salinity_intrusion_index
+      type: grid
+      units: index
+      description: Salinity intrusion severity
+      
+  downstream_consumers:
+    - module: flooddef
+      uses: [extreme_level_by_returnperiod, overtopping_prob_by_ring]
+    - module: pold
+      uses: [slr_cm, salinity_intrusion_index]
+    - module: land
+      uses: [salinity_intrusion_index]
+    - module: econ
+      uses: [slr_cm]
+    - module: gov
+      uses: [slr_cm, overtopping_prob_by_ring]
+
+# =============================================================================
+# B4) RIVERS & DELTA MODULE (RIV)
+# =============================================================================
+riv:
+  id: riv
+  name: Rivers & Delta
+  description: River discharge, floods, and water availability
+  
+  direct_datasets:
+    - id: rws_waterdata
+      number: 11
+      role: [R, C]
+      variables: [discharge, water_level]
+    - id: liwo_flood
+      number: 12
+      role: [R, C]
+      variables: [flood_scenarios, depth, extent]
+    - id: basisinfo_overstromingen
+      number: 13
+      role: [R, C]
+      variables: [damage, fatalities]
+    - id: nhi_hydrology
+      number: 14
+      role: [C, R]
+      variables: [runoff, routing]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [nl.climate.precip_total, nl.climate.drought_index, nl.climate.heavy_rain_events]
+      
+  outputs:
+    - id: nl.river.q_mean_by_river
+      type: table
+      units: m³/s
+      description: Mean annual discharge by river
+    - id: nl.river.q_high_index
+      type: table
+      units: index
+      description: High flow index (Q10)
+    - id: nl.river.q_low_index
+      type: table
+      units: index
+      description: Low flow index (Q90)
+    - id: nl.river.low_flow_days
+      type: table
+      units: days/year
+      description: Days below critical flow
+    - id: nl.river.flood_prob_by_region
+      type: table
+      units: probability
+      description: Annual flood probability
+    - id: nl.river.shipping_constraint_index
+      type: table
+      units: index
+      description: Low water shipping constraints
+    - id: nl.river.cooling_water_constraint_days
+      type: table
+      units: days/year
+      description: Power plant cooling restrictions
+      
+  downstream_consumers:
+    - module: pold
+      uses: [q_mean_by_river, q_high_index]
+    - module: flooddef
+      uses: [flood_prob_by_region]
+    - module: energy
+      uses: [cooling_water_constraint_days]
+    - module: trans
+      uses: [shipping_constraint_index]
+    - module: econ
+      uses: [shipping_constraint_index, flood_prob_by_region]
+    - module: gov
+      uses: [flood_prob_by_region, low_flow_days]
+
+# =============================================================================
+# B5) POLDERS & CANALS MODULE (POLD)
+# =============================================================================
+pold:
+  id: pold
+  name: Polders & Canals
+  description: Polder water management and pumping
+  
+  direct_datasets:
+    - id: pdok_ahn
+      number: 15
+      role: [R]
+      variables: [elevation, dtm]
+    - id: hydamo
+      number: 16
+      role: [R, C]
+      variables: [structures, capacity]
+    - id: pdok_hydrology
+      number: 17
+      role: [R]
+      variables: [canals, waterbodies]
+    - id: nhi_hydrology
+      number: 14
+      role: [C, R]
+      variables: [polder_model]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [nl.climate.precip_total, nl.climate.drought_index]
+    - module: riv
+      inputs: [nl.river.q_mean_by_river, nl.river.q_high_index]
+    - module: sea
+      inputs: [nl.sea.slr_cm, nl.coast.salinity_intrusion_index]
+      
+  outputs:
+    - id: nl.polder.water_level_exceed_days
+      type: grid
+      units: days/year
+      description: Days above target level
+    - id: nl.polder.local_pluvial_flood_index
+      type: grid
+      units: index
+      description: Pluvial flood severity
+    - id: nl.polder.pump_energy_mwh
+      type: table
+      units: MWh/year
+      description: Pumping energy by waterboard
+    - id: nl.polder.freshwater_storage_index
+      type: table
+      units: index
+      description: Freshwater availability
+      
+  downstream_consumers:
+    - module: energy
+      uses: [pump_energy_mwh]
+    - module: built
+      uses: [local_pluvial_flood_index]
+    - module: agri
+      uses: [freshwater_storage_index]
+    - module: gov
+      uses: [water_level_exceed_days, pump_energy_mwh]
+
+# =============================================================================
+# B6) GROUNDWATER MODULE (GW)
+# =============================================================================
+gw:
+  id: gw
+  name: Groundwater
+  description: Groundwater levels, recharge, and abstraction
+  
+  direct_datasets:
+    - id: bro_gld
+      number: 18
+      role: [R, C]
+      variables: [gw_level, timeseries]
+    - id: tno_regis
+      number: 19
+      role: [C]
+      variables: [aquifer_properties]
+    - id: tno_geotop
+      number: 20
+      role: [C]
+      variables: [lithology, permeability]
+    - id: groundwater_flood_risk
+      number: 21
+      role: [R, V]
+      variables: [mhg, glg]
+    - id: nhi_hydrology
+      number: 14
+      role: [C, R]
+      variables: [gw_model]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [nl.climate.precip_total, nl.climate.drought_index]
+      
+  outputs:
+    - id: nl.gw.depth_mean_by_zone
+      type: table
+      units: m
+      description: Mean GW depth by zone
+    - id: nl.gw.too_high_days
+      type: grid
+      units: days/year
+      description: Days GW above critical
+    - id: nl.gw.too_low_days
+      type: grid
+      units: days/year
+      description: Days GW below critical
+    - id: nl.gw.recharge_index
+      type: grid
+      units: index
+      description: GW recharge indicator
+    - id: nl.gw.abstraction_stress_index
+      type: table
+      units: index
+      description: Abstraction vs sustainable yield
+      
+  downstream_consumers:
+    - module: land
+      uses: [too_low_days, recharge_index]
+    - module: agri
+      uses: [abstraction_stress_index, too_low_days]
+    - module: built
+      uses: [too_high_days]
+    - module: gov
+      uses: [abstraction_stress_index]
+
+# =============================================================================
+# B7) FLOOD DEFENCE MODULE (FLOODDEF)
+# =============================================================================
+flooddef:
+  id: flooddef
+  name: Flood Defence Infrastructure
+  description: Dike ring protection levels and flood risk
+  
+  direct_datasets:
+    - id: liwo_flood
+      number: 12
+      role: [R, C]
+      variables: [scenarios, protection_standards]
+    - id: basisinfo_overstromingen
+      number: 13
+      role: [R, C]
+      variables: [exposure, damage_functions]
+      
+  upstream_modules:
+    - module: sea
+      inputs: [nl.coast.extreme_level_by_returnperiod, nl.coast.overtopping_prob_by_ring]
+    - module: riv
+      inputs: [nl.river.flood_prob_by_region]
+    - module: built
+      inputs: [nl.buildings.stock_metrics]
+    - module: health
+      inputs: [nl.demo.population_total]
+      
+  outputs:
+    - id: nl.flooddef.protection_score_by_ring
+      type: table
+      units: score
+      description: Protection standard score
+    - id: nl.flooddef.flood_prob_by_ring
+      type: table
+      units: probability
+      description: Annual flood probability
+    - id: nl.flooddef.people_exposed
+      type: table
+      units: persons
+      description: Population at risk
+    - id: nl.flooddef.expected_annual_damage_eur
+      type: table
+      units: EUR/year
+      description: Expected annual damage
+    - id: nl.flooddef.adaptation_gap_index
+      type: table
+      units: index
+      description: Gap to required protection
+      
+  downstream_consumers:
+    - module: gov
+      uses: [adaptation_gap_index, expected_annual_damage_eur]
+    - module: econ
+      uses: [expected_annual_damage_eur]
+    - module: health
+      uses: [people_exposed, flood_prob_by_ring]
+    - module: built
+      uses: [flood_prob_by_ring]
+
+# =============================================================================
+# B8) LAND USE & ECOSYSTEMS MODULE (LAND)
+# =============================================================================
+land:
+  id: land
+  name: Land Use & Ecosystems
+  description: Land cover, nature areas, and peat dynamics
+  
+  direct_datasets:
+    - id: inspire_land_use
+      number: 25
+      role: [R]
+      variables: [land_use_class]
+    - id: cbs_bbg
+      number: 26
+      role: [C, V]
+      variables: [area_by_type]
+    - id: natura2000
+      number: 31
+      role: [R]
+      variables: [boundaries, habitats]
+    - id: nnn
+      number: 32
+      role: [R]
+      variables: [network, targets]
+    - id: clo_nature
+      number: 33
+      role: [V, C]
+      variables: [indicators]
+    - id: naturalis_biodiversity
+      number: 34
+      role: [V, R]
+      variables: [species, observations]
+    - id: bro_peat
+      number: 35
+      role: [R, C]
+      variables: [peat_thickness, extent]
+    - id: peat_subsidence_monitoring
+      number: 36
+      role: [C, V]
+      variables: [subsidence_rate]
+      
+  upstream_modules:
+    - module: gw
+      inputs: [nl.gw.too_low_days, nl.gw.recharge_index]
+      
+  outputs:
+    - id: nl.land.area_urban_ha
+      type: table
+      units: hectares
+      description: Urban area by municipality
+    - id: nl.land.area_agri_ha
+      type: table
+      units: hectares
+      description: Agricultural area
+    - id: nl.land.area_nature_ha
+      type: table
+      units: hectares
+      description: Nature area
+    - id: nl.land.area_peat_ha
+      type: table
+      units: hectares
+      description: Peatland area
+    - id: nl.land.connectivity_index
+      type: table
+      units: index
+      description: Ecological connectivity
+    - id: nl.land.ecosystem_health_index
+      type: table
+      units: index
+      description: Ecosystem health composite
+    - id: nl.peat.subsidence_mm
+      type: grid
+      units: mm/year
+      description: Peat subsidence rate
+    - id: nl.peat.co2_emissions_t
+      type: table
+      units: tonnes/year
+      description: CO2 from peat oxidation
+    - id: nl.land.sealed_fraction
+      type: grid
+      units: fraction
+      description: Impervious surface fraction
+      
+  downstream_consumers:
+    - module: agri
+      uses: [area_agri_ha]
+    - module: built
+      uses: [area_urban_ha, sealed_fraction]
+    - module: health
+      uses: [area_nature_ha]
+    - module: gov
+      uses: [connectivity_index, ecosystem_health_index]
+    - module: econ
+      uses: [area_urban_ha, area_agri_ha]
+    - module: clim
+      uses: [peat.co2_emissions_t]
+
+# =============================================================================
+# B9) BUILT ENVIRONMENT MODULE (BUILT)
+# =============================================================================
+built:
+  id: built
+  name: Built Environment & Urban Planning
+  description: Building stock, urban fabric, and climate vulnerability
+  
+  direct_datasets:
+    - id: kadaster_bag
+      number: 27
+      role: [R]
+      variables: [buildings, addresses, functions]
+    - id: bag_3d
+      number: 28
+      role: [R, C]
+      variables: [heights, volumes, roof_type]
+    - id: bgt
+      number: 29
+      role: [R]
+      variables: [topography, surfaces]
+    - id: brt
+      number: 30
+      role: [C, V]
+      variables: [topography]
+    - id: cbs_vierkant
+      number: 37
+      role: [R]
+      variables: [population, socioeconomic]
+    - id: klimaateffectatlas
+      number: 38
+      role: [V, C]
+      variables: [heat, drought, flood]
+    - id: pdok_ror
+      number: 39
+      role: [R]
+      variables: [flood_risk_zones]
+    - id: foundation_problems
+      number: 40
+      role: [R, C]
+      variables: [risk_areas]
+    - id: tudelft_uhi
+      number: 41
+      role: [R, C]
+      variables: [uhi_max]
+    - id: tudelft_svf
+      number: 42
+      role: [R, C]
+      variables: [sky_view_factor]
+    - id: inspire_utilities
+      number: 43
+      role: [C, R]
+      variables: [sewer, water_network]
+    - id: pdok_luchtfoto
+      number: 44
+      role: [V, R]
+      variables: [imagery]
+      
+  upstream_modules:
+    - module: gw
+      inputs: [nl.gw.too_high_days]
+    - module: pold
+      inputs: [nl.polder.local_pluvial_flood_index]
+    - module: clim
+      inputs: [nl.climate.heatwave_days, nl.climate.tropical_nights]
+      
+  outputs:
+    - id: nl.buildings.stock_metrics
+      type: table
+      units: various
+      description: Building count, area, age, height
+    - id: nl.urban.green_frac
+      type: grid
+      units: fraction
+      description: Green space fraction
+    - id: nl.urban.blue_frac
+      type: grid
+      units: fraction
+      description: Water surface fraction
+    - id: nl.urban.impervious_frac
+      type: grid
+      units: fraction
+      description: Impervious fraction
+    - id: nl.urban.heat_vulnerability_index
+      type: grid
+      units: index
+      description: Urban heat vulnerability
+    - id: nl.urban.pluvial_vulnerability_index
+      type: grid
+      units: index
+      description: Pluvial flood vulnerability
+    - id: nl.buildings.flood_vulnerability_index
+      type: grid
+      units: index
+      description: Building flood vulnerability
+    - id: nl.buildings.foundation_risk_index
+      type: grid
+      units: index
+      description: Foundation damage risk
+    - id: nl.criticalinfra.risk_index
+      type: table
+      units: index
+      description: Critical infrastructure risk
+    - id: nl.resilience.heat_resilience_index
+      type: table
+      units: index
+      description: Heat adaptation measures
+    - id: nl.resilience.pluvial_resilience_index
+      type: table
+      units: index
+      description: Pluvial adaptation
+    - id: nl.resilience.flood_resilience_index
+      type: table
+      units: index
+      description: Flood adaptation
+      
+  downstream_consumers:
+    - module: health
+      uses: [heat_vulnerability_index, pluvial_vulnerability_index]
+    - module: energy
+      uses: [stock_metrics]
+    - module: gov
+      uses: [all_resilience_indices]
+    - module: econ
+      uses: [stock_metrics, foundation_risk_index]
+
+# =============================================================================
+# B10) ENERGY SYSTEM MODULE (ENERGY)
+# =============================================================================
+energy:
+  id: energy
+  name: Energy System
+  description: Energy supply, demand, and grid infrastructure
+  
+  direct_datasets:
+    - id: cbs_energy_balance
+      number: 45
+      role: [R]
+      variables: [supply, demand, carriers]
+    - id: cbs_electricity_balance
+      number: 46
+      role: [R]
+      variables: [generation, consumption, trade]
+    - id: pbl_kev
+      number: 47
+      role: [P, C]
+      variables: [projections]
+    - id: necp_data
+      number: 48
+      role: [P]
+      variables: [targets, policies]
+    - id: npe_2050
+      number: 49
+      role: [P]
+      variables: [long_term_scenarios]
+    - id: tennet_grid
+      number: 50
+      role: [R, C]
+      variables: [capacity, congestion]
+    - id: nam_gas_storage
+      number: 51
+      role: [R, C]
+      variables: [fill_level, capacity]
+    - id: jrc_heat_pump
+      number: 52
+      role: [C, P]
+      variables: [stock, adoption]
+      
+  upstream_modules:
+    - module: built
+      inputs: [nl.buildings.stock_metrics]
+    - module: trans
+      inputs: [nl.mobility.transport_energy_pj_by_fuel]
+    - module: agri
+      inputs: [nl.agri.greenhouse_heat_demand_pj, nl.agri.greenhouse_power_to_grid_twh]
+    - module: econ
+      inputs: [nl.industry.energy_demand_pj]
+    - module: pold
+      inputs: [nl.polder.pump_energy_mwh]
+    - module: riv
+      inputs: [nl.river.cooling_water_constraint_days]
+      
+  outputs:
+    - id: nl.energy.final_demand_pj_by_sector
+      type: table
+      units: PJ/year
+      description: Energy demand by sector
+    - id: nl.energy.electricity_demand_twh
+      type: scalar
+      units: TWh/year
+      description: Total electricity demand
+    - id: nl.energy.electricity_generation_twh_by_tech
+      type: table
+      units: TWh/year
+      description: Generation by technology
+    - id: nl.energy.renewables_share
+      type: scalar
+      units: percent
+      description: Renewable energy share
+    - id: nl.energy.co2_power_mt
+      type: scalar
+      units: Mt/year
+      description: Power sector CO2
+    - id: nl.energy.heat_tech_shares
+      type: table
+      units: percent
+      description: Heating technology mix
+    - id: nl.energy.gas_storage_days
+      type: scalar
+      units: days
+      description: Gas storage capacity
+    - id: nl.energy.grid_congestion_index
+      type: table
+      units: index
+      description: Grid congestion by zone
+    - id: nl.energy.investment_index
+      type: scalar
+      units: index
+      description: Investment needs
+      
+  downstream_consumers:
+    - module: clim
+      uses: [co2_power_mt]
+    - module: air
+      uses: [final_demand_pj_by_sector]  # emission factors
+    - module: gov
+      uses: [renewables_share, grid_congestion_index]
+    - module: econ
+      uses: [final_demand_pj_by_sector]
+
+# =============================================================================
+# B11) TRANSPORT & MOBILITY MODULE (TRANS)
+# =============================================================================
+trans:
+  id: trans
+  name: Transport & Mobility
+  description: Passenger and freight transport
+  
+  direct_datasets:
+    - id: cbs_odin
+      number: 53
+      role: [R]
+      variables: [trips, mode_share, distance]
+    - id: kim_mobility
+      number: 54
+      role: [V, C]
+      variables: [trends, forecasts]
+    - id: nwb_roads
+      number: 55
+      role: [R, C]
+      variables: [network, classification]
+    - id: ndw_traffic
+      number: 56
+      role: [R, C]
+      variables: [counts, speeds]
+    - id: ndov_public_transport
+      number: 57
+      role: [R, C]
+      variables: [services, ridership]
+    - id: gtfs_ovapi
+      number: 58
+      role: [R, C]
+      variables: [schedules, routes]
+    - id: cbs_goods_transport
+      number: 59
+      role: [R]
+      variables: [freight_by_mode]
+    - id: cbs_aviation
+      number: 60
+      role: [R]
+      variables: [passengers, cargo]
+      
+  upstream_modules:
+    - module: energy
+      inputs: []  # emission factors from policy
+    - module: riv
+      inputs: [nl.river.shipping_constraint_index]
+      
+  outputs:
+    - id: nl.mobility.passenger_km_by_mode
+      type: table
+      units: billion km/year
+      description: Passenger-km by mode
+    - id: nl.mobility.freight_tkm_by_mode
+      type: table
+      units: billion tkm/year
+      description: Freight tonne-km
+    - id: nl.mobility.road_congestion_index
+      type: table
+      units: index
+      description: Road congestion
+    - id: nl.mobility.pt_supply_index
+      type: table
+      units: index
+      description: PT accessibility
+    - id: nl.mobility.aviation_passengers
+      type: scalar
+      units: million/year
+      description: Aviation passengers
+    - id: nl.mobility.transport_energy_pj_by_fuel
+      type: table
+      units: PJ/year
+      description: Transport energy by fuel
+    - id: nl.mobility.transport_co2_mt
+      type: scalar
+      units: Mt/year
+      description: Transport CO2 emissions
+    - id: nl.mobility.nox_pm_emissions_index
+      type: scalar
+      units: index
+      description: Transport air emissions
+      
+  downstream_consumers:
+    - module: energy
+      uses: [transport_energy_pj_by_fuel]
+    - module: air
+      uses: [nox_pm_emissions_index]
+    - module: clim
+      uses: [transport_co2_mt]
+    - module: health
+      uses: [passenger_km_by_mode]  # active travel
+    - module: gov
+      uses: [road_congestion_index, transport_co2_mt]
+    - module: econ
+      uses: [freight_tkm_by_mode]
+
+# =============================================================================
+# B12) AGRICULTURE & FOOD MODULE (AGRI)
+# =============================================================================
+agri:
+  id: agri
+  name: Agriculture & Food
+  description: Agricultural production, emissions, and food system
+  
+  direct_datasets:
+    - id: cbs_agricultural_census
+      number: 61
+      role: [R]
+      variables: [livestock, crops, farms]
+    - id: wur_agriculture_facts
+      number: 62
+      role: [C, V]
+      variables: [production, trade]
+    - id: glastuinbouw
+      number: 63
+      role: [R, C]
+      variables: [area, energy, production]
+    - id: cbs_agri_trade
+      number: 64
+      role: [R]
+      variables: [imports, exports]
+    - id: rotterdam_agrifood
+      number: 65
+      role: [C, R]
+      variables: [throughput, cold_chain]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [nl.climate.t_mean, nl.climate.precip_total, nl.climate.heatwave_days, nl.climate.drought_index]
+    - module: land
+      inputs: [nl.land.area_agri_ha]
+    - module: gw
+      inputs: [nl.gw.abstraction_stress_index, nl.gw.too_low_days]
+    - module: pold
+      inputs: [nl.polder.freshwater_storage_index]
+      
+  outputs:
+    - id: nl.agri.livestock_heads_by_type
+      type: table
+      units: heads
+      description: Livestock numbers
+    - id: nl.agri.milk_l
+      type: scalar
+      units: million L/year
+      description: Milk production
+    - id: nl.agri.meat_t
+      type: scalar
+      units: tonnes/year
+      description: Meat production
+    - id: nl.agri.eggs_t
+      type: scalar
+      units: tonnes/year
+      description: Egg production
+    - id: nl.agri.crop_area_ha_by_crop
+      type: table
+      units: hectares
+      description: Crop area by type
+    - id: nl.agri.crop_production_t
+      type: table
+      units: tonnes/year
+      description: Crop production
+    - id: nl.agri.greenhouse_area_ha
+      type: scalar
+      units: hectares
+      description: Greenhouse area
+    - id: nl.agri.greenhouse_heat_demand_pj
+      type: scalar
+      units: PJ/year
+      description: Greenhouse heat demand
+    - id: nl.agri.greenhouse_power_to_grid_twh
+      type: scalar
+      units: TWh/year
+      description: CHP electricity to grid
+    - id: nl.agri.ch4_mtco2e
+      type: scalar
+      units: Mt CO2eq/year
+      description: Methane emissions
+    - id: nl.agri.n2o_mtco2e
+      type: scalar
+      units: Mt CO2eq/year
+      description: N2O emissions
+    - id: nl.agri.nh3_t
+      type: table
+      units: tonnes/year
+      description: Ammonia emissions
+    - id: nl.food.imports_eur
+      type: scalar
+      units: billion EUR/year
+      description: Food imports
+    - id: nl.food.exports_eur
+      type: scalar
+      units: billion EUR/year
+      description: Food exports
+    - id: nl.food.supply_chain_resilience_index
+      type: scalar
+      units: index
+      description: Supply chain resilience
+      
+  downstream_consumers:
+    - module: clim
+      uses: [ch4_mtco2e, n2o_mtco2e]
+    - module: air
+      uses: [nh3_t]
+    - module: energy
+      uses: [greenhouse_heat_demand_pj, greenhouse_power_to_grid_twh]
+    - module: econ
+      uses: [exports_eur, imports_eur]
+    - module: health
+      uses: [supply_chain_resilience_index]
+    - module: gov
+      uses: [ch4_mtco2e, n2o_mtco2e, nh3_t]
+
+# =============================================================================
+# B13) INDUSTRY & ECONOMY MODULE (ECON)
+# =============================================================================
+econ:
+  id: econ
+  name: Industry & Economy
+  description: Economic output, industrial emissions, and impact assessment
+  
+  direct_datasets:
+    - id: cbs_national_accounts
+      number: 66
+      role: [R]
+      variables: [gdp, gva, employment]
+    - id: emissieregistratie
+      number: 67
+      role: [R, C]
+      variables: [emissions_by_sector]
+    - id: cbs_tourism
+      number: 68
+      role: [R]
+      variables: [tourism_gva, visitors]
+      
+  upstream_modules:
+    - module: flooddef
+      inputs: [nl.flooddef.expected_annual_damage_eur]
+    - module: energy
+      inputs: [nl.energy.final_demand_pj_by_sector]
+    - module: trans
+      inputs: [nl.mobility.freight_tkm_by_mode]
+    - module: agri
+      inputs: [nl.food.exports_eur, nl.food.imports_eur]
+      
+  outputs:
+    - id: nl.econ.gdp_eur
+      type: scalar
+      units: billion EUR/year
+      description: Gross Domestic Product
+    - id: nl.econ.gva_by_sector_eur
+      type: table
+      units: billion EUR/year
+      description: GVA by sector
+    - id: nl.econ.employment_by_sector
+      type: table
+      units: FTE
+      description: Employment by sector
+    - id: nl.econ.exports_eur
+      type: scalar
+      units: billion EUR/year
+      description: Total exports
+    - id: nl.industry.energy_demand_pj
+      type: scalar
+      units: PJ/year
+      description: Industrial energy demand
+    - id: nl.industry.co2_mt
+      type: scalar
+      units: Mt/year
+      description: Industrial CO2 emissions
+    - id: nl.econ.shock_loss_pct
+      type: scalar
+      units: percent
+      description: Climate shock loss
+    - id: nl.econ.tourism_gva_eur
+      type: scalar
+      units: billion EUR/year
+      description: Tourism GVA
+      
+  downstream_consumers:
+    - module: gov
+      uses: [gdp_eur, shock_loss_pct]
+    - module: health
+      uses: [employment_by_sector]
+    - module: energy
+      uses: [industry.energy_demand_pj]
+
+# =============================================================================
+# B14) HEALTH & DEMOGRAPHIC MODULE (HEALTH)
+# =============================================================================
+health:
+  id: health
+  name: Health, Social & Demographic
+  description: Population, health impacts, and vulnerability
+  
+  direct_datasets:
+    - id: cbs_population
+      number: 69
+      role: [R]
+      variables: [total, age_groups, municipalities]
+    - id: cbs_population_forecast
+      number: 70
+      role: [P, R]
+      variables: [projections, scenarios]
+    - id: rivm_health
+      number: 71
+      role: [C, V]
+      variables: [heat_mortality, air_quality_health]
+    - id: rivm_heatwave_plan
+      number: 72
+      role: [C, P]
+      variables: [thresholds, effectiveness]
+    - id: rivm_tick_lyme
+      number: 73
+      role: [R, C]
+      variables: [cases, risk_areas]
+      
+  upstream_modules:
+    - module: air
+      inputs: [nl.air.no2_urban, nl.air.pm25_urban, nl.air.o3_summer]
+    - module: clim
+      inputs: [nl.climate.heatwave_days, nl.climate.tropical_nights]
+    - module: built
+      inputs: [nl.urban.heat_vulnerability_index, nl.urban.pluvial_vulnerability_index]
+    - module: flooddef
+      inputs: [nl.flooddef.people_exposed, nl.flooddef.flood_prob_by_ring]
+      
+  outputs:
+    - id: nl.demo.population_total
+      type: scalar
+      units: persons
+      description: Total population
+    - id: nl.demo.population_age_groups
+      type: table
+      units: persons
+      description: Population by age
+    - id: nl.demo.svi_base
+      type: grid
+      units: index
+      description: Social vulnerability index
+    - id: nl.health.heat_excess_deaths
+      type: scalar
+      units: deaths/year
+      description: Heat-related mortality
+    - id: nl.health.air_pollution_deaths_index
+      type: scalar
+      units: index
+      description: AQ mortality burden
+    - id: nl.health.flood_deaths_index
+      type: scalar
+      units: index
+      description: Flood mortality risk
+    - id: nl.health.flood_injuries_index
+      type: scalar
+      units: index
+      description: Flood injury risk
+    - id: nl.health.lyme_cases
+      type: scalar
+      units: cases/year
+      description: Lyme disease cases
+    - id: nl.health.mental_stress_index
+      type: scalar
+      units: index
+      description: Climate mental health
+    - id: nl.health.system_stress_index
+      type: table
+      units: index
+      description: Healthcare system stress
+      
+  downstream_consumers:
+    - module: gov
+      uses: [heat_excess_deaths, air_pollution_deaths_index]
+    - module: econ
+      uses: [system_stress_index]
+    - module: built
+      uses: [svi_base]
+    - module: flooddef
+      uses: [population_total, population_age_groups]
+
+# =============================================================================
+# B15) GOVERNANCE, POLICY & FINANCE MODULE (GOV)
+# =============================================================================
+gov:
+  id: gov
+  name: Governance, Policy & Finance
+  description: Policy levers, targets, and financial instruments
+  
+  direct_datasets:
+    - id: climate_law_targets
+      number: 74
+      role: [P, R]
+      variables: [targets, monitoring]
+    - id: delta_fund_budgets
+      number: 75
+      role: [P, R]
+      variables: [allocations, programs]
+    - id: klimaatfonds
+      number: 76
+      role: [P, R]
+      variables: [allocations, sectors]
+      
+  upstream_modules:
+    - module: clim
+      inputs: [all climate outputs for target tracking]
+    - module: air
+      inputs: [nl.air.air_quality_index, nl.air.alert_days]
+    - module: sea
+      inputs: [nl.sea.slr_cm]
+    - module: riv
+      inputs: [nl.river.flood_prob_by_region]
+    - module: flooddef
+      inputs: [nl.flooddef.adaptation_gap_index, nl.flooddef.expected_annual_damage_eur]
+    - module: energy
+      inputs: [nl.energy.renewables_share, nl.energy.co2_power_mt]
+    - module: trans
+      inputs: [nl.mobility.transport_co2_mt]
+    - module: agri
+      inputs: [nl.agri.ch4_mtco2e, nl.agri.n2o_mtco2e]
+    - module: econ
+      inputs: [nl.econ.gdp_eur, nl.econ.shock_loss_pct]
+    - module: health
+      inputs: [nl.health.heat_excess_deaths, nl.health.air_pollution_deaths_index]
+      
+  outputs:
+    - id: nl.policy.target_gap_index
+      type: scalar
+      units: index
+      description: Gap to climate targets
+    - id: nl.policy.mitigation_ambition
+      type: scalar
+      units: index
+      description: Mitigation policy level
+    - id: nl.policy.adaptation_ambition
+      type: scalar
+      units: index
+      description: Adaptation policy level
+    - id: nl.policy.carbon_price_eur_t
+      type: scalar
+      units: EUR/tonne
+      description: Effective carbon price
+    - id: nl.finance.climatefund_outlay_eur
+      type: scalar
+      units: billion EUR/year
+      description: Climate Fund spending
+    - id: nl.finance.deltafund_outlay_eur
+      type: scalar
+      units: billion EUR/year
+      description: Delta Fund spending
+    - id: nl.finance.waterboard_tax_index
+      type: table
+      units: index
+      description: Waterboard tax burden
+    - id: nl.policy.policy_pressure_index
+      type: scalar
+      units: index
+      description: Public/impact pressure
+      
+  downstream_consumers:
+    - module: all
+      uses: [policy levers affect adoption/investment/standards]
+      notes: Policy outputs feed back into all modules as scenario drivers

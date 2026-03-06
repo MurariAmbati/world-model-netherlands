@@ -1,0 +1,1131 @@
+# =============================================================================
+# CANONICAL INDICATOR DICTIONARY
+# Netherlands Climate World Model - Public API (118 Indicators)
+# =============================================================================
+# This file defines ALL output indicators produced by the model.
+# Each indicator is the model's "public API" - downstream consumers and users
+# interface with the model through these outputs.
+#
+# Naming convention: nl.<domain>.<metric>[.<detail>]
+# =============================================================================
+
+metadata:
+  version: "2.0.0"
+  total_indicators: 118
+  last_updated: "2026-01"
+  description: |
+    Complete indicator dictionary for the Netherlands Climate World Model.
+    Organized by module. Names follow nl.<domain>.<metric> convention.
+
+# =============================================================================
+# CLIMATE OUTPUTS (10 indicators)
+# Module: CLIM | Layer 0 | Datasets: 1-7
+# =============================================================================
+
+nl.climate.t_mean:
+  module: CLIM
+  type: timeseries
+  unit: "°C"
+  temporal: annual
+  spatial: national/province/1km-grid
+  description: "Annual mean 2m temperature"
+  sources: [ERA5, ERA5-Land, KNMI23]
+  validation_range: [9.0, 14.0]
+
+nl.climate.precip_total:
+  module: CLIM
+  type: timeseries
+  unit: mm/yr
+  temporal: annual
+  spatial: national/province/1km-grid
+  description: "Total annual precipitation"
+  sources: [ERA5, ERA5-Land]
+
+nl.climate.heatwave_days:
+  module: CLIM
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: national/province
+  description: "Heatwave days per KNMI definition"
+  sources: [ERA5, KNMI23]
+
+nl.climate.tropical_nights:
+  module: CLIM
+  type: timeseries
+  unit: nights/yr
+  temporal: annual
+  spatial: national/province
+  description: "Tropical nights (Tmin ≥ 20°C)"
+
+nl.climate.heavy_rain_events:
+  module: CLIM
+  type: timeseries
+  unit: events/yr
+  temporal: annual
+  spatial: national/province
+  description: "Heavy precipitation events (>20mm/day)"
+
+nl.climate.rx1day:
+  module: CLIM
+  type: timeseries
+  unit: mm
+  temporal: annual
+  spatial: national/province
+  description: "Maximum 1-day precipitation"
+  sources: [ERA5, Historical extremes]
+
+nl.climate.rx5day:
+  module: CLIM
+  type: timeseries
+  unit: mm
+  temporal: annual
+  spatial: national/province
+  description: "Maximum 5-day precipitation"
+
+nl.climate.drought_index:
+  module: CLIM
+  type: timeseries
+  unit: index
+  temporal: monthly/annual
+  spatial: national/province
+  description: "Standardized drought index (SPEI-3)"
+  validation_range: [-3.0, 3.0]
+
+nl.climate.windiness_index:
+  module: CLIM
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national/offshore
+  description: "Annual windiness index (normalized)"
+
+nl.climate.stagnation_days:
+  module: CLIM
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: national
+  description: "Atmospheric stagnation days (low wind + stable atmosphere)"
+
+# =============================================================================
+# AIR QUALITY OUTPUTS (6 indicators)
+# Module: AIR | Layer 1 | Datasets: 8-10
+# =============================================================================
+
+nl.air.no2_urban:
+  module: AIR
+  type: timeseries
+  unit: µg/m³
+  temporal: annual
+  spatial: urban/national
+  description: "Annual mean NO2 concentration in urban areas"
+  sources: [LOTOS-EUROS, CAMS]
+
+nl.air.pm25_urban:
+  module: AIR
+  type: timeseries
+  unit: µg/m³
+  temporal: annual
+  spatial: urban/national
+  description: "Annual mean PM2.5 concentration in urban areas"
+  who_guideline: 5.0
+
+nl.air.pm10_urban:
+  module: AIR
+  type: timeseries
+  unit: µg/m³
+  temporal: annual
+  spatial: urban/national
+  description: "Annual mean PM10 concentration in urban areas"
+  who_guideline: 15.0
+
+nl.air.o3_summer:
+  module: AIR
+  type: timeseries
+  unit: µg/m³
+  temporal: summer
+  spatial: national
+  description: "Summer ozone concentration (SOMO35)"
+
+nl.air.air_quality_index:
+  module: AIR
+  type: timeseries
+  unit: index 0-10
+  temporal: daily/annual
+  spatial: national/municipality
+  description: "Composite air quality index (NL standard)"
+
+nl.air.alert_days:
+  module: AIR
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: national
+  description: "Days with air quality alerts issued"
+
+# =============================================================================
+# SEA/COAST OUTPUTS (4 indicators)
+# Module: SEA | Layer 1 | Datasets: 11, 22-24
+# =============================================================================
+
+nl.sea.slr_cm:
+  module: SEA
+  type: timeseries
+  unit: cm
+  temporal: annual
+  spatial: coastal-stations/national
+  description: "Sea level rise relative to NAP reference"
+  sources: [RWS Waterdata, KNMI Delta projections]
+
+nl.coast.extreme_level_by_returnperiod:
+  module: SEA
+  type: panel
+  unit: m NAP
+  temporal: annual
+  spatial: coastal-segments
+  description: "Extreme water level by return period (10/100/1000/10000 yr)"
+
+nl.coast.overtopping_prob_by_ring:
+  module: SEA
+  type: timeseries
+  unit: 1/yr
+  temporal: annual
+  spatial: dike-ring
+  description: "Annual probability of dike overtopping"
+
+nl.coast.salinity_intrusion_index:
+  module: SEA
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: river-mouths
+  description: "Saltwater intrusion severity index"
+
+# =============================================================================
+# RIVERS/DELTA OUTPUTS (7 indicators)
+# Module: RIV | Layer 1 | Datasets: 11-14
+# =============================================================================
+
+nl.river.q_mean_by_river:
+  module: RIV
+  type: panel
+  unit: m³/s
+  temporal: annual
+  spatial: river/station
+  description: "Mean annual discharge by river"
+  sources: [RWS Waterinfo]
+
+nl.river.q_high_index:
+  module: RIV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: Rhine/Meuse
+  description: "High flow index (normalized)"
+
+nl.river.q_low_index:
+  module: RIV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: Rhine/Meuse
+  description: "Low flow index (normalized)"
+
+nl.river.low_flow_days:
+  module: RIV
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: Lobith/Borgharen
+  description: "Days with discharge below critical threshold"
+
+nl.river.flood_prob_by_region:
+  module: RIV
+  type: panel
+  unit: 1/yr
+  temporal: annual
+  spatial: river-region
+  description: "Annual river flood probability by region"
+
+nl.river.shipping_constraint_index:
+  module: RIV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: Rhine corridor
+  description: "Shipping constraint days/severity index"
+
+nl.river.cooling_water_constraint_days:
+  module: RIV
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: power-plant-locations
+  description: "Days with cooling water intake constraints"
+
+# =============================================================================
+# POLDERS OUTPUTS (4 indicators)
+# Module: POLD | Layer 2 | Datasets: 14-17
+# =============================================================================
+
+nl.polder.water_level_exceed_days:
+  module: POLD
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: waterboard/polder
+  description: "Days exceeding target polder water level"
+
+nl.polder.local_pluvial_flood_index:
+  module: POLD
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: municipality
+  description: "Local pluvial flood risk index"
+
+nl.polder.pump_energy_mwh:
+  module: POLD
+  type: timeseries
+  unit: MWh/yr
+  temporal: annual
+  spatial: waterboard/national
+  description: "Energy consumption for polder pumping"
+  sources: [HyDAMO]
+
+nl.polder.freshwater_storage_index:
+  module: POLD
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: waterboard
+  description: "Freshwater storage capacity utilization index"
+
+# =============================================================================
+# GROUNDWATER OUTPUTS (5 indicators)
+# Module: GW | Layer 1 | Datasets: 18-21
+# =============================================================================
+
+nl.gw.depth_mean_by_zone:
+  module: GW
+  type: panel
+  unit: m NAP
+  temporal: monthly/annual
+  spatial: aquifer-zone
+  description: "Mean groundwater depth by hydrogeological zone"
+  sources: [BRO GLD]
+
+nl.gw.too_high_days:
+  module: GW
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: zone
+  description: "Days with groundwater too high (flooding/foundation risk)"
+
+nl.gw.too_low_days:
+  module: GW
+  type: timeseries
+  unit: days/yr
+  temporal: annual
+  spatial: zone
+  description: "Days with groundwater too low (drought stress)"
+
+nl.gw.recharge_index:
+  module: GW
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Groundwater recharge index (normalized)"
+
+nl.gw.abstraction_stress_index:
+  module: GW
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: province
+  description: "Groundwater abstraction stress index"
+
+# =============================================================================
+# FLOOD DEFENCE OUTPUTS (5 indicators)
+# Module: FLOODDEF | Layer 2 | Datasets: 12-13, 22
+# =============================================================================
+
+nl.flooddef.protection_score_by_ring:
+  module: FLOODDEF
+  type: panel
+  unit: score 0-100
+  temporal: annual
+  spatial: dike-ring
+  description: "Flood protection adequacy score by dike ring"
+
+nl.flooddef.flood_prob_by_ring:
+  module: FLOODDEF
+  type: panel
+  unit: 1/yr
+  temporal: annual
+  spatial: dike-ring
+  description: "Annual flood probability by dike ring"
+  sources: [LIWO, Basisinformatie Overstromingen]
+
+nl.flooddef.people_exposed:
+  module: FLOODDEF
+  type: timeseries
+  unit: persons
+  temporal: annual
+  spatial: dike-ring/national
+  description: "Population in flood-prone areas"
+
+nl.flooddef.expected_annual_damage_eur:
+  module: FLOODDEF
+  type: timeseries
+  unit: EUR/yr
+  temporal: annual
+  spatial: dike-ring/national
+  description: "Expected Annual Damage from flooding"
+  sources: [Basisinformatie Overstromingen]
+
+nl.flooddef.adaptation_gap_index:
+  module: FLOODDEF
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Gap between required and achieved flood protection"
+
+# =============================================================================
+# LAND/PEAT/ECOSYSTEM OUTPUTS (9 indicators)
+# Module: LAND | Layer 2 | Datasets: 25-36
+# =============================================================================
+
+nl.land.area_urban_ha:
+  module: LAND
+  type: timeseries
+  unit: ha
+  temporal: annual
+  spatial: national/province
+  description: "Total urban/built-up area"
+  sources: [INSPIRE land use, CBS BBG]
+
+nl.land.area_agri_ha:
+  module: LAND
+  type: timeseries
+  unit: ha
+  temporal: annual
+  spatial: national/province
+  description: "Total agricultural land area"
+
+nl.land.area_nature_ha:
+  module: LAND
+  type: timeseries
+  unit: ha
+  temporal: annual
+  spatial: national/province
+  description: "Total nature/protected area"
+  sources: [Natura 2000, NNN]
+
+nl.land.area_peat_ha:
+  module: LAND
+  type: timeseries
+  unit: ha
+  temporal: annual
+  spatial: national/province
+  description: "Total peatland area"
+  sources: [DINOloket peat]
+
+nl.land.connectivity_index:
+  module: LAND
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: province
+  description: "Ecological connectivity index (NNN)"
+
+nl.land.ecosystem_health_index:
+  module: LAND
+  type: timeseries
+  unit: index 0-100
+  temporal: annual
+  spatial: national
+  description: "Composite ecosystem health index"
+  sources: [CLO nature, Naturalis]
+
+nl.peat.subsidence_mm:
+  module: LAND
+  type: timeseries
+  unit: mm/yr
+  temporal: annual
+  spatial: peatland-zone
+  description: "Average peat soil subsidence rate"
+  sources: [Peat subsidence monitoring]
+
+nl.peat.co2_emissions_t:
+  module: LAND
+  type: timeseries
+  unit: t CO2/yr
+  temporal: annual
+  spatial: national/province
+  description: "CO2 emissions from peat oxidation"
+
+nl.land.sealed_fraction:
+  module: LAND
+  type: timeseries
+  unit: fraction
+  temporal: annual
+  spatial: municipality
+  description: "Fraction of sealed/impervious surface"
+
+# =============================================================================
+# BUILT ENVIRONMENT OUTPUTS (12 indicators)
+# Module: BUILT | Layer 2 | Datasets: 27-30, 37-44
+# =============================================================================
+
+nl.buildings.stock_metrics:
+  module: BUILT
+  type: panel
+  unit: various
+  temporal: annual
+  spatial: municipality/national
+  description: "Building stock count, area, age distribution"
+  sources: [BAG, 3D BAG]
+
+nl.urban.green_frac:
+  module: BUILT
+  type: timeseries
+  unit: fraction
+  temporal: annual
+  spatial: municipality
+  description: "Urban green space fraction"
+  sources: [BGT]
+
+nl.urban.blue_frac:
+  module: BUILT
+  type: timeseries
+  unit: fraction
+  temporal: annual
+  spatial: municipality
+  description: "Urban blue/water space fraction"
+  sources: [BGT]
+
+nl.urban.impervious_frac:
+  module: BUILT
+  type: timeseries
+  unit: fraction
+  temporal: annual
+  spatial: municipality
+  description: "Urban impervious surface fraction"
+  sources: [BGT]
+
+nl.urban.heat_vulnerability_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: neighborhood/municipality
+  description: "Urban heat vulnerability index"
+  sources: [TU Delft UHImax, SVF]
+
+nl.urban.pluvial_vulnerability_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: neighborhood/municipality
+  description: "Pluvial flood vulnerability index"
+  sources: [Klimaateffectatlas]
+
+nl.buildings.flood_vulnerability_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: neighborhood/municipality
+  description: "Building flood vulnerability index"
+  sources: [ROR]
+
+nl.buildings.foundation_risk_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: neighborhood/municipality
+  description: "Foundation damage risk index"
+  sources: [Foundation risk map]
+
+nl.criticalinfra.risk_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Critical infrastructure climate risk index"
+  sources: [INSPIRE infra]
+
+nl.resilience.heat_resilience_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: municipality
+  description: "Urban heat resilience index"
+
+nl.resilience.pluvial_resilience_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: municipality
+  description: "Pluvial flood resilience index"
+
+nl.resilience.flood_resilience_index:
+  module: BUILT
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: municipality
+  description: "Fluvial/coastal flood resilience index"
+
+# =============================================================================
+# ENERGY OUTPUTS (9 indicators)
+# Module: ENERGY | Layer 3 | Datasets: 45-52
+# =============================================================================
+
+nl.energy.final_demand_pj_by_sector:
+  module: ENERGY
+  type: panel
+  unit: PJ/yr
+  temporal: annual
+  spatial: national
+  description: "Final energy demand by sector"
+  sources: [CBS energy balance]
+
+nl.energy.electricity_demand_twh:
+  module: ENERGY
+  type: timeseries
+  unit: TWh/yr
+  temporal: annual
+  spatial: national
+  description: "Total electricity demand"
+  sources: [CBS electricity balance]
+
+nl.energy.electricity_generation_twh_by_tech:
+  module: ENERGY
+  type: panel
+  unit: TWh/yr
+  temporal: annual
+  spatial: national
+  description: "Electricity generation by technology"
+
+nl.energy.renewables_share:
+  module: ENERGY
+  type: timeseries
+  unit: fraction
+  temporal: annual
+  spatial: national
+  description: "Renewable energy share"
+
+nl.energy.co2_power_mt:
+  module: ENERGY
+  type: timeseries
+  unit: Mt CO2/yr
+  temporal: annual
+  spatial: national
+  description: "Power sector CO2 emissions"
+
+nl.energy.heat_tech_shares:
+  module: ENERGY
+  type: panel
+  unit: fraction
+  temporal: annual
+  spatial: national
+  description: "Heating technology shares (gas/heat pump/district)"
+  sources: [JRC heat pump fiche]
+
+nl.energy.gas_storage_days:
+  module: ENERGY
+  type: timeseries
+  unit: days
+  temporal: weekly/annual
+  spatial: national
+  description: "Gas storage days coverage"
+  sources: [NAM storage]
+
+nl.energy.grid_congestion_index:
+  module: ENERGY
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: grid-region
+  description: "Grid congestion severity index"
+  sources: [TenneT]
+
+nl.energy.investment_index:
+  module: ENERGY
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Energy transition investment gap index"
+
+# =============================================================================
+# TRANSPORT OUTPUTS (8 indicators)
+# Module: TRANS | Layer 3 | Datasets: 53-60
+# =============================================================================
+
+nl.mobility.passenger_km_by_mode:
+  module: TRANS
+  type: panel
+  unit: billion pkm/yr
+  temporal: annual
+  spatial: national
+  description: "Passenger kilometers by transport mode"
+  sources: [CBS ODiN]
+
+nl.mobility.freight_tkm_by_mode:
+  module: TRANS
+  type: panel
+  unit: billion tkm/yr
+  temporal: annual
+  spatial: national
+  description: "Freight ton-kilometers by mode"
+  sources: [CBS goods transport]
+
+nl.mobility.road_congestion_index:
+  module: TRANS
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national/corridor
+  description: "Road congestion severity index"
+  sources: [NDW]
+
+nl.mobility.pt_supply_index:
+  module: TRANS
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: region
+  description: "Public transport supply/accessibility index"
+  sources: [NDOV Loket, GTFS]
+
+nl.mobility.aviation_passengers:
+  module: TRANS
+  type: timeseries
+  unit: million pax/yr
+  temporal: annual
+  spatial: national
+  description: "Aviation passengers"
+  sources: [CBS aviation]
+
+nl.mobility.transport_energy_pj_by_fuel:
+  module: TRANS
+  type: panel
+  unit: PJ/yr
+  temporal: annual
+  spatial: national
+  description: "Transport energy consumption by fuel type"
+
+nl.mobility.transport_co2_mt:
+  module: TRANS
+  type: timeseries
+  unit: Mt CO2/yr
+  temporal: annual
+  spatial: national
+  description: "Transport sector CO2 emissions"
+
+nl.mobility.nox_pm_emissions_index:
+  module: TRANS
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Transport NOx/PM emissions index"
+
+# =============================================================================
+# AGRICULTURE/FOOD OUTPUTS (15 indicators)
+# Module: AGRI | Layer 3 | Datasets: 61-65
+# =============================================================================
+
+nl.agri.livestock_heads_by_type:
+  module: AGRI
+  type: panel
+  unit: head count
+  temporal: annual
+  spatial: province/national
+  description: "Livestock population by type (dairy/pigs/poultry)"
+  sources: [CBS agricultural census]
+
+nl.agri.milk_l:
+  module: AGRI
+  type: timeseries
+  unit: billion L/yr
+  temporal: annual
+  spatial: national
+  description: "Annual milk production"
+
+nl.agri.meat_t:
+  module: AGRI
+  type: timeseries
+  unit: kt/yr
+  temporal: annual
+  spatial: national
+  description: "Annual meat production"
+
+nl.agri.eggs_t:
+  module: AGRI
+  type: timeseries
+  unit: kt/yr
+  temporal: annual
+  spatial: national
+  description: "Annual egg production"
+
+nl.agri.crop_area_ha_by_crop:
+  module: AGRI
+  type: panel
+  unit: ha
+  temporal: annual
+  spatial: province/national
+  description: "Crop area by crop type"
+  sources: [CBS agricultural census]
+
+nl.agri.crop_production_t:
+  module: AGRI
+  type: panel
+  unit: t/yr
+  temporal: annual
+  spatial: national
+  description: "Crop production by type"
+
+nl.agri.greenhouse_area_ha:
+  module: AGRI
+  type: timeseries
+  unit: ha
+  temporal: annual
+  spatial: province/national
+  description: "Greenhouse horticulture area"
+  sources: [Glastuinbouw NL]
+
+nl.agri.greenhouse_heat_demand_pj:
+  module: AGRI
+  type: timeseries
+  unit: PJ/yr
+  temporal: annual
+  spatial: national
+  description: "Greenhouse heating demand"
+  sources: [Glastuinbouw NL]
+
+nl.agri.greenhouse_power_to_grid_twh:
+  module: AGRI
+  type: timeseries
+  unit: TWh/yr
+  temporal: annual
+  spatial: national
+  description: "Electricity fed to grid from greenhouse CHP"
+
+nl.agri.ch4_mtco2e:
+  module: AGRI
+  type: timeseries
+  unit: Mt CO2eq/yr
+  temporal: annual
+  spatial: national
+  description: "Agricultural methane emissions"
+
+nl.agri.n2o_mtco2e:
+  module: AGRI
+  type: timeseries
+  unit: Mt CO2eq/yr
+  temporal: annual
+  spatial: national
+  description: "Agricultural N2O emissions"
+
+nl.agri.nh3_t:
+  module: AGRI
+  type: timeseries
+  unit: kt/yr
+  temporal: annual
+  spatial: national
+  description: "Agricultural ammonia emissions"
+
+nl.food.imports_eur:
+  module: AGRI
+  type: timeseries
+  unit: billion EUR/yr
+  temporal: annual
+  spatial: national
+  description: "Food/agricultural imports"
+  sources: [CBS ag trade]
+
+nl.food.exports_eur:
+  module: AGRI
+  type: timeseries
+  unit: billion EUR/yr
+  temporal: annual
+  spatial: national
+  description: "Food/agricultural exports"
+
+nl.food.supply_chain_resilience_index:
+  module: AGRI
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Food supply chain resilience index"
+  sources: [Port of Rotterdam]
+
+# =============================================================================
+# ECONOMY OUTPUTS (8 indicators)
+# Module: ECON | Layer 4 | Datasets: 66-68
+# =============================================================================
+
+nl.econ.gdp_eur:
+  module: ECON
+  type: timeseries
+  unit: billion EUR
+  temporal: annual/quarterly
+  spatial: national
+  description: "Gross Domestic Product"
+  sources: [CBS national accounts]
+
+nl.econ.gva_by_sector_eur:
+  module: ECON
+  type: panel
+  unit: billion EUR
+  temporal: annual
+  spatial: national
+  description: "Gross Value Added by sector"
+
+nl.econ.employment_by_sector:
+  module: ECON
+  type: panel
+  unit: FTE
+  temporal: annual
+  spatial: national
+  description: "Employment by sector"
+
+nl.econ.exports_eur:
+  module: ECON
+  type: timeseries
+  unit: billion EUR
+  temporal: annual
+  spatial: national
+  description: "Total goods exports"
+
+nl.industry.energy_demand_pj:
+  module: ECON
+  type: timeseries
+  unit: PJ/yr
+  temporal: annual
+  spatial: national
+  description: "Industrial energy demand"
+  sources: [CBS emissions-to-air]
+
+nl.industry.co2_mt:
+  module: ECON
+  type: timeseries
+  unit: Mt CO2/yr
+  temporal: annual
+  spatial: national
+  description: "Industrial CO2 emissions"
+
+nl.econ.shock_loss_pct:
+  module: ECON
+  type: timeseries
+  unit: "% GDP"
+  temporal: annual
+  spatial: national
+  description: "Climate shock economic loss as % of GDP"
+
+nl.econ.tourism_gva_eur:
+  module: ECON
+  type: timeseries
+  unit: billion EUR
+  temporal: annual
+  spatial: national
+  description: "Tourism Gross Value Added"
+  sources: [CBS tourism satellite]
+
+# =============================================================================
+# HEALTH/DEMOGRAPHIC OUTPUTS (10 indicators)
+# Module: HEALTH | Layer 4 | Datasets: 69-73
+# =============================================================================
+
+nl.demo.population_total:
+  module: HEALTH
+  type: timeseries
+  unit: persons
+  temporal: annual
+  spatial: municipality/national
+  description: "Total population"
+  sources: [CBS population]
+
+nl.demo.population_age_groups:
+  module: HEALTH
+  type: panel
+  unit: persons
+  temporal: annual
+  spatial: national
+  description: "Population by age group"
+  sources: [CBS population forecast]
+
+nl.demo.svi_base:
+  module: HEALTH
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: neighborhood
+  description: "Social Vulnerability Index baseline"
+  sources: [CBS grid statistics]
+
+nl.health.heat_excess_deaths:
+  module: HEALTH
+  type: timeseries
+  unit: deaths/yr
+  temporal: annual
+  spatial: national
+  description: "Heat-attributable excess mortality"
+  sources: [RIVM climate-health]
+
+nl.health.air_pollution_deaths_index:
+  module: HEALTH
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Air pollution mortality index"
+
+nl.health.flood_deaths_index:
+  module: HEALTH
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Expected flood mortality index"
+
+nl.health.flood_injuries_index:
+  module: HEALTH
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Expected flood injuries index"
+
+nl.health.lyme_cases:
+  module: HEALTH
+  type: timeseries
+  unit: cases/yr
+  temporal: annual
+  spatial: province/national
+  description: "Lyme disease cases"
+  sources: [RIVM tick/Lyme]
+
+nl.health.mental_stress_index:
+  module: HEALTH
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Climate-related mental health stress index"
+
+nl.health.system_stress_index:
+  module: HEALTH
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Healthcare system climate stress index"
+
+# =============================================================================
+# GOVERNANCE/FINANCE OUTPUTS (8 indicators)
+# Module: GOV | Layer 5 | Datasets: 74-76
+# =============================================================================
+
+nl.policy.target_gap_index:
+  module: GOV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Gap between current trajectory and Climate Law targets"
+  sources: [Climate law targets]
+
+nl.policy.mitigation_ambition:
+  module: GOV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Mitigation policy ambition index"
+
+nl.policy.adaptation_ambition:
+  module: GOV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Adaptation policy ambition index"
+
+nl.policy.carbon_price_eur_t:
+  module: GOV
+  type: timeseries
+  unit: EUR/t CO2
+  temporal: annual
+  spatial: national
+  description: "Effective carbon price"
+
+nl.finance.climatefund_outlay_eur:
+  module: GOV
+  type: timeseries
+  unit: billion EUR/yr
+  temporal: annual
+  spatial: national
+  description: "Klimaatfonds annual expenditure"
+  sources: [National Climate Fund]
+
+nl.finance.deltafund_outlay_eur:
+  module: GOV
+  type: timeseries
+  unit: billion EUR/yr
+  temporal: annual
+  spatial: national
+  description: "Delta Fund annual expenditure"
+  sources: [Delta Programme]
+
+nl.finance.waterboard_tax_index:
+  module: GOV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: waterboard
+  description: "Waterboard tax pressure index"
+
+nl.policy.policy_pressure_index:
+  module: GOV
+  type: timeseries
+  unit: index
+  temporal: annual
+  spatial: national
+  description: "Composite climate policy pressure indicator"
+
+# =============================================================================
+# INDEX SUMMARY
+# =============================================================================
+# Climate:        10 indicators (nl.climate.*)
+# Air Quality:     6 indicators (nl.air.*)
+# Sea/Coast:       4 indicators (nl.sea.*, nl.coast.*)
+# Rivers:          7 indicators (nl.river.*)
+# Polders:         4 indicators (nl.polder.*)
+# Groundwater:     5 indicators (nl.gw.*)
+# Flood Defence:   5 indicators (nl.flooddef.*)
+# Land/Peat/Eco:   9 indicators (nl.land.*, nl.peat.*)
+# Built Env:      12 indicators (nl.buildings.*, nl.urban.*, nl.resilience.*, nl.criticalinfra.*)
+# Energy:          9 indicators (nl.energy.*)
+# Transport:       8 indicators (nl.mobility.*)
+# Agriculture:    15 indicators (nl.agri.*, nl.food.*)
+# Economy:         8 indicators (nl.econ.*, nl.industry.*)
+# Health/Demo:    10 indicators (nl.demo.*, nl.health.*)
+# Governance:      8 indicators (nl.policy.*, nl.finance.*)
+# =============================================================================
+# TOTAL:         118 indicators
+# =============================================================================

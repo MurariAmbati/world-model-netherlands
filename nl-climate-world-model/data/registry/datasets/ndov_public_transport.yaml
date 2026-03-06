@@ -1,0 +1,52 @@
+# NDOV Loket - Public Transport Open Data
+name: ndov_public_transport
+description: Dutch public transport open data (schedules, real-time)
+version: "2024"
+
+source:
+  provider: NDOV Loket
+  url: https://data.ndovloket.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "NDOV Loket"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: stop/line
+
+temporal:
+  coverage: current
+  resolution: real-time/daily
+
+datasets:
+  stops:
+    description: Public transport stops and stations
+  lines:
+    description: PT line routes
+  timetables:
+    description: Scheduled departures (GTFS format)
+  kv78turbo:
+    description: Real-time departure information
+
+variables:
+  stop_name:
+    description: Stop/station name
+    units: text
+  departure_time:
+    description: Scheduled departure
+    units: datetime
+  delay:
+    description: Real-time delay
+    units: seconds
+  transport_mode:
+    description: Mode (train, bus, tram, metro, ferry)
+    units: category
+
+tags:
+  - public-transport
+  - NDOV
+  - real-time
+  - GTFS

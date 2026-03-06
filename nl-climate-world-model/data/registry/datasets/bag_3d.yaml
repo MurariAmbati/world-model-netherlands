@@ -1,0 +1,50 @@
+# 3D BAG - TU Delft
+name: bag_3d
+description: 3D building models derived from BAG and AHN by TU Delft
+version: "2024.1"
+
+source:
+  provider: TU Delft 3D Geoinformation
+  url: https://3dbag.nl/
+  github: https://github.com/tudelft3d/3dbag-pipeline
+  doi: "10.5281/zenodo.5571927"
+
+license:
+  id: cc-by-4.0
+  attribution: "TU Delft 3D Geoinformation"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: building
+
+temporal:
+  coverage: current
+  resolution: static
+
+variables:
+  geometry_lod12:
+    description: LoD1.2 3D building geometry
+    units: 3D polygon
+  geometry_lod13:
+    description: LoD1.3 3D building geometry
+    units: 3D polygon
+  geometry_lod22:
+    description: LoD2.2 3D building geometry
+    units: 3D polygon
+  building_height:
+    description: Building height
+    units: m
+  roof_type:
+    description: Roof type classification
+    units: category
+  floor_area:
+    description: Ground floor area
+    units: m2
+
+tags:
+  - buildings
+  - 3D
+  - LoD
+  - TU-Delft
+  - BAG

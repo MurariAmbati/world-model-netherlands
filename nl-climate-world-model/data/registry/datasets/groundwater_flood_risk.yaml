@@ -1,0 +1,42 @@
+# Groundwater Flood Risk / Mean Highest Groundwater
+name: groundwater_flood_risk
+description: National groundwater flood risk maps and mean highest groundwater level data
+version: "2024.1"
+
+source:
+  provider: Deltares / Provinces
+  url: https://www.klimaateffectatlas.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Deltares"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 25m
+
+temporal:
+  coverage: [current, 2050, 2100]
+  resolution: scenario-based
+
+variables:
+  ghg:
+    description: Mean highest groundwater level (GHG)
+    units: m below surface
+  glg:
+    description: Mean lowest groundwater level (GLG)
+    units: m below surface
+  groundwater_flood_risk:
+    description: Risk of groundwater flooding
+    units: category
+  seepage_risk:
+    description: Risk of increased seepage
+    units: category
+
+tags:
+  - groundwater
+  - flood-risk
+  - GHG
+  - GLG

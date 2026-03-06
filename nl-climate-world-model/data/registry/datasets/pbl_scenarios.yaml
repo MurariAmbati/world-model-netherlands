@@ -1,0 +1,120 @@
+# PBL Netherlands Environmental Assessment Agency
+# Socioeconomic and environmental scenarios
+
+name: pbl_scenarios
+description: PBL environmental and socioeconomic scenarios including WLO (Welvaart en Leefomgeving)
+version: "2024.1"
+
+source:
+  provider: PBL (Planbureau voor de Leefomgeving)
+  url: https://www.pbl.nl/
+  data_portal: https://themasites.pbl.nl/
+  wlo: https://www.wlo2015.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "PBL Netherlands Environmental Assessment Agency"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: COROP region / municipality
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [2015, 2100]
+  resolution: decade
+  reference_period: "2015 base year"
+
+scenarios:
+  wlo_high:
+    description: WLO High growth scenario
+    gdp_growth: high
+    population_growth: high
+    
+  wlo_low:
+    description: WLO Low growth scenario
+    gdp_growth: low
+    population_growth: low
+
+  klimaatakkoord:
+    description: Dutch Climate Agreement implementation
+    emission_reduction: high
+    
+  europa_koploper:
+    description: EU climate leader scenario
+    emission_reduction: very_high
+
+variables:
+  population_projection:
+    long_name: Population projection
+    standard_name: projected_population
+    units: persons
+    description: Projected future population
+
+  gdp_projection:
+    long_name: GDP projection
+    standard_name: projected_gdp
+    units: billion EUR
+    description: Projected future GDP
+
+  emission_projection:
+    long_name: GHG emission projection
+    standard_name: projected_emissions
+    units: Mt CO2eq
+    description: Projected greenhouse gas emissions
+
+  energy_demand:
+    long_name: Energy demand projection
+    standard_name: projected_energy_demand
+    units: PJ
+    description: Projected total energy demand
+
+  land_use_change:
+    long_name: Land use change
+    standard_name: land_use_change
+    units: ha/year
+    description: Projected land use transitions
+
+  urbanization_rate:
+    long_name: Urbanization rate
+    standard_name: urbanization_rate
+    units: percent
+    description: Share of population in urban areas
+
+  renewable_share:
+    long_name: Renewable energy share
+    standard_name: renewable_energy_share
+    units: percent
+    description: Share of renewables in energy mix
+
+  electric_vehicle_share:
+    long_name: Electric vehicle share
+    standard_name: ev_share
+    units: percent
+    description: Share of EVs in vehicle fleet
+
+processing:
+  download:
+    method: http
+    format: xlsx
+    authentication: none
+  
+  transform:
+    - parse_excel
+    - interpolate_years
+    - disaggregate_to_municipality
+
+quality:
+  completeness: 0.85
+  accuracy: scenario-based
+  update_frequency: 5-yearly
+  last_updated: "2024-03-01"
+
+tags:
+  - scenarios
+  - projections
+  - socioeconomic
+  - PBL
+  - WLO

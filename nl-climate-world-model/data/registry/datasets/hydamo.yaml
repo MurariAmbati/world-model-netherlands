@@ -1,0 +1,49 @@
+# HyDAMO - Hydraulic Structures and Watercourses
+name: hydamo
+description: Dutch hydraulic structures and watercourses database
+version: "2024.1"
+
+source:
+  provider: Het Waterschapshuis / STOWA
+  url: https://www.hydamo.nl/
+  github: https://github.com/HydroLogicBV/HyDAMO
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Het Waterschapshuis"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: structure/reach
+
+temporal:
+  coverage: current
+  resolution: static
+
+variables:
+  watercourse:
+    description: Watercourse geometry and properties
+    units: linestring
+  weir:
+    description: Weir locations and properties
+    units: point
+  pump:
+    description: Pumping station locations
+    units: point
+  culvert:
+    description: Culvert locations
+    units: point
+  bridge:
+    description: Bridge locations
+    units: point
+  profile:
+    description: Channel cross-section profiles
+    units: geometry
+
+tags:
+  - hydrology
+  - hydraulics
+  - structures
+  - HyDAMO

@@ -1,0 +1,59 @@
+# CBS Energy Balance Sheet
+name: cbs_energy_balance
+description: CBS national energy balance sheet
+version: "2024.1"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/#/CBS/nl/dataset/83140NED
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [1990, 2023]
+  resolution: yearly
+
+variables:
+  total_supply:
+    description: Total energy supply
+    units: PJ
+  total_consumption:
+    description: Final energy consumption
+    units: PJ
+  coal:
+    description: Coal consumption
+    units: PJ
+  oil:
+    description: Oil products consumption
+    units: PJ
+  natural_gas:
+    description: Natural gas consumption
+    units: PJ
+  renewables:
+    description: Renewable energy
+    units: PJ
+  electricity:
+    description: Electricity consumption
+    units: PJ
+  heat:
+    description: Heat consumption
+    units: PJ
+
+sectors:
+  - industry
+  - transport
+  - households
+  - services
+  - agriculture
+
+tags:
+  - energy
+  - balance
+  - CBS

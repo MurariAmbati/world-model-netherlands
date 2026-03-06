@@ -1,0 +1,46 @@
+# CAMS European Air Quality Forecasts
+name: cams_aq_forecast
+description: CAMS European air quality forecasts
+version: "2024.1"
+
+source:
+  provider: Copernicus Atmosphere Monitoring Service
+  url: https://ads.atmosphere.copernicus.eu/datasets/cams-europe-air-quality-forecasts
+  doi: "10.24380/jmh7-s098"
+
+license:
+  id: copernicus_cams
+  attribution: "Copernicus Atmosphere Monitoring Service"
+
+spatial:
+  coverage: Europe
+  crs: EPSG:4326
+  resolution: 0.1deg
+
+temporal:
+  coverage: [2020, 2025]
+  resolution: hourly
+  forecast_range: 96h
+
+variables:
+  no2:
+    long_name: Nitrogen dioxide
+    units: ug/m3
+  o3:
+    long_name: Ozone
+    units: ug/m3
+  pm10:
+    long_name: PM10
+    units: ug/m3
+  pm25:
+    long_name: PM2.5
+    units: ug/m3
+  so2:
+    long_name: Sulphur dioxide
+    units: ug/m3
+
+tags:
+  - air-quality
+  - forecast
+  - CAMS
+  - Copernicus

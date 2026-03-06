@@ -1,0 +1,149 @@
+# Energy System Module Configuration (ENERGY)
+# Layer 3 module
+
+module: energy
+id: energy
+version: "1.0.0"
+description: |
+  Energy supply, demand, grid infrastructure, and transition pathways.
+  Computes final energy by sector, electricity mix, and CO2 emissions.
+
+enabled: true
+order: 3
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: built
+    inputs: [nl.buildings.stock_metrics]
+  - module: trans
+    inputs: [nl.mobility.transport_energy_pj_by_fuel]
+  - module: agri
+    inputs: [nl.agri.greenhouse_heat_demand_pj, nl.agri.greenhouse_power_to_grid_twh]
+  - module: econ
+    inputs: [nl.industry.energy_demand_pj]
+  - module: pold
+    inputs: [nl.polder.pump_energy_mwh]
+  - module: riv
+    inputs: [nl.river.cooling_water_constraint_days]
+
+downstream_consumers:
+  - module: clim
+    uses: [nl.energy.co2_power_mt]
+  - module: air
+    uses: [nl.energy.final_demand_pj_by_sector]
+  - module: gov
+    uses: [nl.energy.renewables_share, nl.energy.grid_congestion_index]
+  - module: econ
+    uses: [nl.energy.final_demand_pj_by_sector]
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  - id: cbs_energy_balance
+    number: 45
+    role: [R]
+    variables: [supply, demand, carriers]
+  - id: cbs_electricity_balance
+    number: 46
+    role: [R]
+    variables: [generation, consumption, trade]
+  - id: pbl_kev
+    number: 47
+    role: [P, C]
+    variables: [projections]
+  - id: necp_data
+    number: 48
+    role: [P]
+    variables: [targets, policies]
+  - id: npe_2050
+    number: 49
+    role: [P]
+    variables: [long_term_scenarios]
+  - id: tennet_grid
+    number: 50
+    role: [R, C]
+    variables: [capacity, congestion]
+  - id: nam_gas_storage
+    number: 51
+    role: [R, C]
+    variables: [fill_level, capacity]
+  - id: jrc_heat_pump
+    number: 52
+    role: [C, P]
+    variables: [stock, adoption]
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.energy.final_demand_pj_by_sector
+    type: table
+    units: PJ/year
+    description: Energy demand by sector
+  - id: nl.energy.electricity_demand_twh
+    type: scalar
+    units: TWh/year
+    description: Total electricity demand
+  - id: nl.energy.electricity_generation_twh_by_tech
+    type: table
+    units: TWh/year
+    description: Generation by technology
+  - id: nl.energy.renewables_share
+    type: scalar
+    units: percent
+    description: Renewable energy share
+  - id: nl.energy.co2_power_mt
+    type: scalar
+    units: Mt/year
+    description: Power sector CO2
+  - id: nl.energy.heat_tech_shares
+    type: table
+    units: percent
+    description: Heating technology mix
+  - id: nl.energy.gas_storage_days
+    type: scalar
+    units: days
+    description: Gas storage capacity
+  - id: nl.energy.grid_congestion_index
+    type: table
+    units: index
+    description: Grid congestion by zone
+  - id: nl.energy.investment_index
+    type: scalar
+    units: index
+    description: Investment needs
+
+parameters:
+  demand:
+    temperature_elasticity_heating: -0.03  # % per °C
+    temperature_elasticity_cooling: 0.05   # % per °C
+    baseline_year: 2020
+    efficiency_improvement_rate: 0.015
+  
+  supply:
+    wind_capacity_factor: 0.35
+    solar_capacity_factor: 0.12
+    gas_emission_factor_kg_kwh: 0.4
+  
+  transition:
+    renewable_target_2030: 0.70
+    renewable_target_2050: 1.00
+    electrification_rate: 0.02
+    heat_pump_adoption_rate: 0.05
+  
+  grid:
+    base_capacity_gw: 20
+    congestion_threshold: 0.85
+
+spatial:
+  aggregation_levels:
+    - national
+    - province
+    - grid_region
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/energy_transition.md"
+  equations: "src/nlwm/references/equations/energy_module_equations.md"

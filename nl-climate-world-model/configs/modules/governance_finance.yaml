@@ -1,0 +1,153 @@
+# Governance, Policy & Finance Module Configuration (GOV)
+# Layer 5 module - terminal node receiving inputs from all other modules
+
+module: governance_finance
+id: gov
+version: "1.0.0"
+description: |
+  Policy levers, climate targets, and financial instruments.
+  Computes target gaps and policy pressure indices that feedback to all modules.
+
+enabled: true
+order: 5  # Last module in execution order
+
+# =============================================================================
+# MODULE DEPENDENCIES
+# =============================================================================
+upstream_modules:
+  - module: clim
+    inputs: [all climate outputs for target tracking]
+  - module: air
+    inputs: [nl.air.air_quality_index, nl.air.alert_days]
+  - module: sea
+    inputs: [nl.sea.slr_cm]
+  - module: riv
+    inputs: [nl.river.flood_prob_by_region]
+  - module: flooddef
+    inputs: [nl.flooddef.adaptation_gap_index, nl.flooddef.expected_annual_damage_eur]
+  - module: energy
+    inputs: [nl.energy.renewables_share, nl.energy.co2_power_mt]
+  - module: trans
+    inputs: [nl.mobility.transport_co2_mt]
+  - module: agri
+    inputs: [nl.agri.ch4_mtco2e, nl.agri.n2o_mtco2e]
+  - module: econ
+    inputs: [nl.econ.gdp_eur, nl.econ.shock_loss_pct]
+  - module: health
+    inputs: [nl.health.heat_excess_deaths, nl.health.air_pollution_deaths_index]
+
+downstream_consumers:
+  - module: all
+    uses: [policy levers affect adoption/investment/standards]
+    notes: Policy outputs feed back into all modules as scenario drivers
+
+# =============================================================================
+# DIRECT DATASET INPUTS
+# =============================================================================
+direct_datasets:
+  - id: climate_law_targets
+    number: 74
+    role: [P, R]
+    variables: [targets, monitoring]
+  - id: delta_fund_budgets
+    number: 75
+    role: [P, R]
+    variables: [allocations, programs]
+  - id: klimaatfonds
+    number: 76
+    role: [P, R]
+    variables: [allocations, sectors]
+
+# =============================================================================
+# OUTPUT INDICATORS
+# =============================================================================
+provides:
+  - id: nl.policy.target_gap_index
+    type: scalar
+    units: index
+    description: Gap to climate targets
+  - id: nl.policy.mitigation_ambition
+    type: scalar
+    units: index
+    description: Mitigation policy level
+  - id: nl.policy.adaptation_ambition
+    type: scalar
+    units: index
+    description: Adaptation policy level
+  - id: nl.policy.carbon_price_eur_t
+    type: scalar
+    units: EUR/tonne
+    description: Effective carbon price
+  - id: nl.finance.climatefund_outlay_eur
+    type: scalar
+    units: billion EUR/year
+    description: Climate Fund spending
+  - id: nl.finance.deltafund_outlay_eur
+    type: scalar
+    units: billion EUR/year
+    description: Delta Fund spending
+  - id: nl.finance.waterboard_tax_index
+    type: table
+    units: index
+    description: Waterboard tax burden
+  - id: nl.policy.policy_pressure_index
+    type: scalar
+    units: index
+    description: Public/impact pressure
+
+parameters:
+  carbon_pricing:
+    base_price_eur_tco2: 50
+    price_floor_eur_tco2: 30
+    price_ceiling_eur_tco2: 300
+    response_to_gap: 0.10  # price increase per % gap
+  
+  adaptation:
+    budget_gdp_share_base: 0.005
+    pressure_response_factor: 0.1
+    delta_program_annual_bln: 1.5
+  
+  mitigation:
+    budget_gdp_share_base: 0.01
+    target_2030_mt: 95
+    target_2050_mt: 0
+  
+  governance:
+    implementation_lag_years: 2
+    capacity_growth_rate: 0.02
+    crisis_response_multiplier: 1.5
+  
+  insurance:
+    base_premium_rate: 0.001
+    risk_loading_factor: 1.5
+    deductible_share: 0.10
+
+feedback_loops:
+  # Policy pressure accumulates and triggers responses
+  pressure_threshold:
+    low: 0.3
+    medium: 0.5
+    high: 0.8
+  
+  # Response rules
+  responses:
+    high_heat_mortality:
+      trigger: "nl.health.heat_excess_deaths > 1000"
+      action: "increase heatwave_plan_effectiveness +0.1"
+    
+    high_flood_damage:
+      trigger: "nl.econ.climate_damage.floods > 1e9"
+      action: "increase delta_fund +10%"
+    
+    emissions_gap_large:
+      trigger: "nl.gov.emissions_gap > 0.2"
+      action: "increase carbon_price +10%"
+
+spatial:
+  aggregation_levels:
+    - national
+    - province
+    - waterboard
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/policy_response.md"

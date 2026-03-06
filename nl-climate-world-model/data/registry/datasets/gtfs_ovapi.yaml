@@ -1,0 +1,55 @@
+# GTFS OVapi - Public Transport Schedules
+name: gtfs_ovapi
+description: Dutch public transport GTFS feeds via OVapi
+version: "2024"
+
+source:
+  provider: OVapi
+  url: https://gtfs.ovapi.nl/nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "OVapi"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:4326
+  resolution: stop/trip
+
+temporal:
+  coverage: current
+  resolution: daily schedules
+
+feeds:
+  gtfs-nl:
+    description: All Dutch operators combined feed
+  gtfs-kv1:
+    description: KV1 format timetables
+
+gtfs_files:
+  - agency.txt
+  - stops.txt
+  - routes.txt
+  - trips.txt
+  - stop_times.txt
+  - calendar.txt
+  - calendar_dates.txt
+  - shapes.txt
+  - feed_info.txt
+
+operators:
+  - NS
+  - Arriva
+  - Connexxion
+  - EBS
+  - GVB
+  - RET
+  - HTM
+  - Qbuzz
+
+tags:
+  - GTFS
+  - public-transport
+  - timetables
+  - OVapi

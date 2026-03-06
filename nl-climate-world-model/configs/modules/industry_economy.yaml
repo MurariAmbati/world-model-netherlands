@@ -1,0 +1,199 @@
+# Industry & Economy Module Configuration
+# Module B14 (ECON) in execution Layer 4
+
+module: industry_economy
+module_id: ECON
+version: "0.1.0"
+description: |
+  Models industrial production, economic impacts, and transition costs.
+  Includes GDP effects, employment, sector output, and climate damage costs.
+  Aggregates physical impacts into economic losses using damage functions.
+
+enabled: true
+order: 8
+execution_layer: 4
+
+# =========================================================================
+# UPSTREAM MODULE DEPENDENCIES
+# =========================================================================
+upstream_modules:
+  flooddef:
+    inputs:
+      - indicator: ead_direct_eur
+        role: R  # expected annual damage in EUR
+  energy:
+    inputs:
+      - indicator: final_energy_demand_pj
+        role: R  # energy sector output
+      - indicator: co2_emissions_energy_mt
+        role: R  # carbon pricing effects
+  trans:
+    inputs:
+      - indicator: freight_tonkm_bn
+        role: R  # logistics and trade
+  agri:
+    inputs:
+      - indicator: agri_gva_bln_eur
+        role: R  # agricultural sector contribution
+
+# =========================================================================
+# DOWNSTREAM CONSUMERS
+# =========================================================================
+downstream_consumers:
+  gov:
+    outputs_used:
+      - gdp_bln_eur  # fiscal capacity
+      - employment_fte_mln  # labor market policy
+      - climate_shock_loss_bln_eur  # adaptation priority
+  health:
+    outputs_used:
+      - employment_fte_mln  # occupational health
+      - gdp_bln_eur  # healthcare funding capacity
+  energy:
+    outputs_used:
+      - industrial_energy_pj  # demand feedback
+
+# =========================================================================
+# DIRECT DATASET INPUTS
+# Datasets 66-68 from wiring specification
+# =========================================================================
+direct_datasets:
+  # Dataset 66: CBS National Accounts
+  - id: 66
+    name: cbs_national_accounts
+    source: CBS
+    role: R  # runtime driver
+    provides:
+      - GDP by sector
+      - employment statistics
+      - GVA breakdown
+    outputs_driven:
+      - gdp_bln_eur
+      - gva_by_sector_bln_eur
+      - employment_fte_mln
+
+  # Dataset 67: Emissieregistratie (Industrial)
+  - id: 67
+    name: emissieregistratie_industrial
+    source: RIVM
+    role: R  # runtime
+    provides:
+      - industrial emissions by sector
+      - process emissions
+    outputs_driven:
+      - industrial_co2_mt
+      - industrial_energy_pj
+
+  # Dataset 68: CBS Tourism Statistics
+  - id: 68
+    name: cbs_tourism_statistics
+    source: CBS
+    role: R  # runtime
+    provides:
+      - tourism arrivals and revenue
+      - seasonal patterns
+    outputs_driven:
+      - tourism_receipts_bln_eur
+
+# =========================================================================
+# OUTPUT INDICATORS
+# 8 outputs from wiring specification section D
+# =========================================================================
+provides:
+  # Macroeconomic aggregates
+  - id: gdp_bln_eur
+    description: Gross Domestic Product
+    unit: billion EUR
+    temporal: annual/quarterly
+    spatial: national/province
+
+  - id: gva_by_sector_bln_eur
+    description: Gross Value Added by economic sector
+    unit: billion EUR
+    temporal: annual
+    spatial: national
+    sectors:
+      - agriculture
+      - industry
+      - services
+      - construction
+      - energy
+
+  - id: employment_fte_mln
+    description: Total employment in full-time equivalents
+    unit: million FTE
+    temporal: annual/quarterly
+    spatial: national/province
+
+  - id: exports_goods_bln_eur
+    description: Total goods exports
+    unit: billion EUR
+    temporal: annual
+    spatial: national
+
+  # Industrial metrics
+  - id: industrial_energy_pj
+    description: Industrial sector energy consumption
+    unit: PJ
+    temporal: annual
+    spatial: national
+
+  - id: industrial_co2_mt
+    description: Industrial sector CO2 emissions
+    unit: Mt CO2
+    temporal: annual
+    spatial: national
+
+  # Climate impact
+  - id: climate_shock_loss_bln_eur
+    description: Annual economic loss from climate events
+    unit: billion EUR
+    temporal: annual
+    spatial: national/province
+    components:
+      - flood_damage
+      - heat_productivity_loss
+      - drought_impact
+      - infrastructure_damage
+
+  # Tourism
+  - id: tourism_receipts_bln_eur
+    description: International tourism receipts
+    unit: billion EUR
+    temporal: annual
+    spatial: national/province
+
+data_sources:
+  - cbs_national_accounts
+  - emissieregistratie_industrial
+  - cbs_tourism_statistics
+
+parameters:
+  baseline:
+    gdp_2020_bln_eur: 800
+    gdp_growth_baseline: 0.015
+  
+  climate_damage:
+    # Damage functions (% GDP loss per unit)
+    flood_damage_function: "quad_slr"
+    heat_productivity_loss: 0.002  # per heatwave day
+    drought_industrial_loss: 0.001  # per lowflow day
+  
+  transition:
+    carbon_price_effect: -0.001  # GDP effect per EUR/tCO2
+    green_investment_multiplier: 1.5
+    stranding_rate: 0.02
+  
+  sectors:
+    manufacturing_share: 0.12
+    services_share: 0.70
+    construction_share: 0.05
+
+spatial:
+  aggregation_levels:
+    - national
+    - province
+    - corop_region
+
+documentation:
+  assumptions: "src/nlwm/references/assumptions/damage_functions.md"

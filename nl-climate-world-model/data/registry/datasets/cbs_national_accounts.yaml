@@ -1,0 +1,62 @@
+# CBS National Accounts
+name: cbs_national_accounts
+description: CBS National Accounts - GDP, sector contributions, investments
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/#/CBS/nl/dataset/84105NED
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [1995, 2023]
+  resolution: yearly/quarterly
+
+variables:
+  gdp:
+    description: Gross Domestic Product
+    units: billion EUR
+  gdp_growth:
+    description: GDP growth rate
+    units: percent
+  consumption:
+    description: Private consumption
+    units: billion EUR
+  government_spending:
+    description: Government spending
+    units: billion EUR
+  gross_investment:
+    description: Gross fixed capital formation
+    units: billion EUR
+  exports:
+    description: Exports of goods and services
+    units: billion EUR
+  imports:
+    description: Imports of goods and services
+    units: billion EUR
+
+sectors:
+  - agriculture_forestry_fishing
+  - industry_mining
+  - construction
+  - trade_transport_hospitality
+  - information_communication
+  - financial_services
+  - real_estate
+  - business_services
+  - public_administration
+  - healthcare
+
+tags:
+  - GDP
+  - economy
+  - national-accounts
+  - CBS

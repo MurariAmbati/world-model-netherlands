@@ -1,0 +1,54 @@
+# Rotterdam Agri-Food Indicators
+name: rotterdam_agrifood
+description: Port of Rotterdam agri-food commodity flows
+version: "2023"
+
+source:
+  provider: Port of Rotterdam Authority
+  url: https://www.portofrotterdam.com/en/doing-business/logistics/cargo-types/food-agribulk
+  doi: null
+
+license:
+  id: open_data
+  attribution: "Port of Rotterdam Authority"
+
+spatial:
+  coverage: Port of Rotterdam
+  resolution: port terminal
+
+temporal:
+  coverage: [2010, 2023]
+  resolution: yearly
+
+variables:
+  agribulk_throughput:
+    description: Total agribulk throughput
+    units: million tonnes
+  grain_imports:
+    description: Grain imports
+    units: million tonnes
+  soy_imports:
+    description: Soy/oilseed imports
+    units: million tonnes
+  fruit_vegetables:
+    description: Fresh produce throughput
+    units: million tonnes
+  cold_storage_capacity:
+    description: Cold storage capacity
+    units: m3
+
+commodities:
+  - grain
+  - soy
+  - palm_oil
+  - animal_feed
+  - fruit
+  - vegetables
+  - cocoa
+  - coffee
+
+tags:
+  - Rotterdam
+  - port
+  - agrifood
+  - logistics

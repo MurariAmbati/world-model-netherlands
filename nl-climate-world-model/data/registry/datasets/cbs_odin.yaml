@@ -1,0 +1,54 @@
+# CBS OViN/ODiN Mobility Survey
+name: cbs_odin
+description: CBS travel behaviour survey microdata (ODiN/OViN)
+version: "2023"
+
+source:
+  provider: CBS
+  url: https://www.cbs.nl/nl-nl/onze-diensten/methoden/onderzoeksomschrijvingen/korte-onderzoeksbeschrijvingen/onderweg-in-nederland--odin--
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  resolution: COROP/municipality
+
+temporal:
+  coverage: [2010, 2023]
+  resolution: yearly
+
+variables:
+  trips_per_person:
+    description: Average trips per person per day
+    units: count
+  travel_distance:
+    description: Average travel distance per day
+    units: km
+  travel_time:
+    description: Average travel time per day
+    units: minutes
+  mode_share:
+    description: Modal split by transport mode
+    units: percent
+  trip_purpose:
+    description: Trip purpose distribution
+    units: percent
+
+modes:
+  - car_driver
+  - car_passenger
+  - train
+  - bus_tram_metro
+  - bicycle
+  - e_bike
+  - walking
+  - other
+
+tags:
+  - mobility
+  - travel
+  - CBS
+  - survey

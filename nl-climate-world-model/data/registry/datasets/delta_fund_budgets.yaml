@@ -1,0 +1,55 @@
+# Delta Fund Budgets
+name: delta_fund_budgets
+description: Delta Programme Fund annual budgets and expenditures
+version: "2024"
+
+source:
+  provider: Ministry of I&W / Deltaprogramma
+  url: https://www.deltaprogramma.nl/deltafonds
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Deltaprogramma"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/regional programs
+
+temporal:
+  coverage: [2021, 2035]
+  resolution: yearly
+
+programs:
+  flood_risk:
+    description: Flood Risk Management Program
+    2024_budget_mln: 850
+  freshwater:
+    description: Freshwater Program
+    2024_budget_mln: 150
+  spatial_adaptation:
+    description: Spatial Adaptation Program
+    2024_budget_mln: 300
+  major_waters:
+    description: Large Water Bodies Program
+    2024_budget_mln: 400
+
+variables:
+  total_budget:
+    description: Total annual Deltafonds budget
+    units: million EUR
+  flood_protection:
+    description: Flood protection investments
+    units: million EUR
+  freshwater:
+    description: Freshwater supply investments
+    units: million EUR
+  spatial_adaptation:
+    description: Climate adaptation investments
+    units: million EUR
+
+tags:
+  - Deltafonds
+  - budget
+  - water-safety
+  - governance

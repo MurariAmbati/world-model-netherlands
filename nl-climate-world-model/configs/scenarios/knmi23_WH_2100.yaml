@@ -1,0 +1,101 @@
+# KNMI'23 WH Scenario to 2100
+# High warming, high precipitation change
+
+id: knmi23_WH_2100
+label: "KNMI'23 WH Scenario to 2100"
+description: |
+  KNMI'23 WH scenario representing high global warming pathway
+  with significant climate changes.
+  - Global warming: ~3.6°C by 2100
+  - Large sea level rise
+  - Major changes in precipitation patterns
+  - Increased frequency of extremes
+
+years:
+  start: 2020
+  end: 2100
+  reference_period:
+    start: 1991
+    end: 2020
+
+climate:
+  mode: "projection"
+  translator: "knmi23_lookup"
+  scenario: "WH"
+  target_year: 2100
+  multipliers_dataset: "knmi23_racmo_userfriendly"
+  interpolation: "linear"
+  variables_2050:
+    delta_t_annual: 2.0
+    delta_t_summer: 2.4
+    delta_t_winter: 1.6
+    precip_winter_change: 0.10
+    precip_summer_change: -0.10
+    extreme_precip_change: 0.20
+    heatwave_frequency_mult: 3.0
+  variables_2100:
+    delta_t_annual: 3.6
+    delta_t_summer: 4.5
+    delta_t_winter: 2.8
+    precip_winter_change: 0.18
+    precip_summer_change: -0.25
+    extreme_precip_change: 0.35
+    heatwave_frequency_mult: 8.0
+
+sea_level:
+  mode: "projection"
+  source: "knmi23_table"
+  scenario: "WH"
+  reference_year: 1995
+  slr_2050_cm: 34
+  slr_2100_cm: 100
+  high_end_2100_cm: 120  # including ice sheet uncertainty
+
+socioeconomic:
+  population:
+    source: "cbs_population_forecast"
+    scenario: "middle"
+    peak_year: 2050
+  gdp:
+    growth_rate_annual: 0.012
+
+policy:
+  carbon_price:
+    start_eur_per_tco2: 60
+    annual_growth_pct: 7
+    cap_eur_per_tco2: 300
+  adaptation_ambition: 0.7
+  mitigation_ambition: 0.8
+
+levers:
+  # Near term (2030)
+  peat_rewet_share_2030: 0.20
+  heatwave_plan_effectiveness_2030: 0.6
+  grid_investment_level_2030: 0.6
+  ev_adoption_2030: 0.30
+  
+  # Medium term (2050)
+  peat_rewet_share_2050: 0.50
+  heatwave_plan_effectiveness_2050: 0.8
+  grid_investment_level_2050: 0.8
+  ev_adoption_2050: 0.90
+  
+  # Long term (2100)
+  peat_rewet_share_2100: 0.70
+  sea_barrier_investment: 0.9
+  managed_retreat_zones: 0.1
+  
+  # General
+  cycling_mode_shift: 0.25
+  building_retrofit_rate: 0.03
+  nature_based_solutions: 0.5
+
+documentation:
+  source: "KNMI'23 Klimaatscenario's"
+  url: "https://www.knmi.nl/klimaatscenarios"
+  reference_year: 2023
+
+notes:
+  - "High-end scenario for stress testing"
+  - "Sea level rise uncertainty is large after 2050"
+  - "Policy levers assume proactive adaptation strategy"

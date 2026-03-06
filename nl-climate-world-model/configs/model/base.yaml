@@ -1,0 +1,81 @@
+# Base model configuration
+# Global defaults used across all runs
+
+model:
+  name: "Netherlands Climate World Model"
+  version: "0.1.0"
+
+# Spatial settings
+spatial:
+  crs_national: "EPSG:28992"  # RD New (Amersfoort)
+  crs_global: "EPSG:4326"     # WGS84
+  nl_bbox:
+    west: 3.37
+    south: 50.75
+    east: 7.21
+    north: 53.47
+  grid_resolution_km: 1
+  admin_levels:
+    - country
+    - province
+    - municipality
+    - waterboard
+    - dike_ring
+
+# Temporal settings
+time:
+  calendar: "standard"
+  timestep: "year"
+  reference_period:
+    start: 1991
+    end: 2020
+
+# Units (using pint)
+units:
+  temperature: "degC"
+  precipitation: "mm"
+  sea_level: "cm"
+  energy: "TWh"
+  power: "GW"
+  emissions: "Mt CO2eq"
+  area: "km2"
+  population: "persons"
+  money: "EUR"
+
+# Output settings
+output:
+  formats:
+    tables: "parquet"
+    grids: "zarr"
+    vectors: "gpkg"
+  compression: true
+  decimal_places: 4
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: null  # set to path to enable file logging
+
+# Reproducibility
+reproducibility:
+  random_seed: 42
+  save_config_snapshot: true
+  save_registry_snapshot: true
+  hash_outputs: true
+
+# Module execution
+modules:
+  enabled:
+    - climate_atmosphere
+    - water_delta
+    - land_use_ecosystems
+    - energy
+    - transport
+    - built_environment
+    - agri_food
+    - industry_economy
+    - health_social
+    - governance_finance
+  parallel: false
+  strict_dependencies: true

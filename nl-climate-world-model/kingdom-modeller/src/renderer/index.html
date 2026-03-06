@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.maptiler.com https://*.openstreetmap.org https://*.googleapis.com https://*.google.com https://earthengine.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://unpkg.com https://*.googleapis.com; img-src 'self' data: blob: https://*.maptiler.com https://*.openstreetmap.org https://tile.openstreetmap.org https://*.google.com https://earthengine.googleapis.com; connect-src 'self' https://*.googleapis.com https://earthengine.googleapis.com;">
+  <title>Kingdom Modeller - Utrecht Pilot | PCR-GLOBWB 2 | LISFLOOD-FP | Ribasim</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles/main.css">
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/examples/js/controls/FirstPersonControls.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Menu Bar -->
+    <nav id="menubar">
+      <div class="menu-item">
+        <span>File</span>
+        <div class="menu-dropdown">
+          <button>New Project</button>
+          <button>Open Project...</button>
+          <button>Save Project</button>
+          <div class="menu-divider"></div>
+          <button>Import Schematisation...</button>
+          <button>Export Schematisation...</button>
+          <div class="menu-divider"></div>
+          <button>Exit</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>Edit</span>
+        <div class="menu-dropdown">
+          <button>Undo</button>
+          <button>Redo</button>
+          <div class="menu-divider"></div>
+          <button>Cut</button>
+          <button>Copy</button>
+          <button>Paste</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>View</span>
+        <div class="menu-dropdown">
+          <button>Panels</button>
+          <button>Toolbars</button>
+          <div class="menu-divider"></div>
+          <button>Zoom In</button>
+          <button>Zoom Out</button>
+          <button>Zoom to Extent</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>Layer</span>
+        <div class="menu-dropdown">
+          <button>Add Layer...</button>
+          <button>Remove Layer</button>
+          <div class="menu-divider"></div>
+          <button>Layer Properties</button>
+          <button>Open Attribute Table</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>Model</span>
+        <div class="menu-dropdown">
+          <button>Validate Schematisation</button>
+          <button>Check Model</button>
+          <div class="menu-divider"></div>
+          <button>Upload to 3Di</button>
+          <button>Download Results</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>Simulation</span>
+        <div class="menu-dropdown">
+          <button>New Simulation</button>
+          <button>Simulation Settings...</button>
+          <div class="menu-divider"></div>
+          <button>Start Simulation</button>
+          <button>Pause Simulation</button>
+          <button>Stop Simulation</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>Plugins</span>
+        <div class="menu-dropdown">
+          <button>Manage Plugins...</button>
+          <button>Plugin Console</button>
+        </div>
+      </div>
+      <div class="menu-item">
+        <span>Help</span>
+        <div class="menu-dropdown">
+          <button>Documentation</button>
+          <button>Tutorials</button>
+          <div class="menu-divider"></div>
+          <button>About Kingdom Modeller</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Toolbar -->
+    <header id="toolbar">
+      <div class="toolbar-group">
+        <button class="tool-btn" title="New Project">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </button>
+        <button class="tool-btn" title="Open Project">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button class="tool-btn" title="Save Project">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group">
+        <button class="tool-btn active" title="Pan" id="tool-pan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        </button>
+        <button class="tool-btn" title="Select" id="tool-select">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+        </button>
+        <button class="tool-btn" title="Identify" id="tool-identify">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group">
+        <button class="tool-btn" title="Measure Distance" id="tool-measure">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+        </button>
+        <button class="tool-btn" title="Measure Area">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group">
+        <button class="tool-btn" title="Add Point" id="tool-point">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+        </button>
+        <button class="tool-btn" title="Add Line" id="tool-line">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="5" r="3"/></svg>
+        </button>
+        <button class="tool-btn" title="Add Polygon" id="tool-polygon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group">
+        <button class="tool-btn" title="Zoom In">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button class="tool-btn" title="Zoom Out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button class="tool-btn" title="Zoom to Extent" id="btn-extent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <!-- Simulation Controls -->
+      <div class="toolbar-group simulation-controls">
+        <button class="tool-btn sim-btn" title="Start Simulation" id="sim-play">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        </button>
+        <button class="tool-btn sim-btn" title="Pause Simulation" id="sim-pause">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="tool-btn sim-btn" title="Stop Simulation" id="sim-stop">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16"/></svg>
+        </button>
+        <div class="sim-speed">
+          <label>Speed:</label>
+          <select id="sim-speed">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="5">5x</option>
+            <option value="10">10x</option>
+          </select>
+        </div>
+        <div class="sim-time">
+          <span class="sim-time">00:00:00</span>
+        </div>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="toolbar-group">
+        <button class="tool-btn" title="Validate Model" id="btn-validate">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+        </button>
+        <button class="tool-btn" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <!-- DEMO BUTTONS -->
+      <div class="toolbar-group">
+        <button class="tool-btn demo-btn" title="Run Coastal Storm Surge Demo" id="btn-coastal-demo" style="background: linear-gradient(135deg, #dc2626, #7c3aed); color: white; padding: 6px 16px; border-radius: 6px; font-weight: 600; display: flex; align-items: center; gap: 6px; animation: pulse-demo 2s infinite;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3c2.482 0 4.965-3 4.965-3s2.483 3 4.345 3"/><path d="M3 19c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3c2.482 0 4.965-3 4.965-3s2.483 3 4.345 3"/><path d="M3 11c2.483 0 4.345-3 4.345-3s1.862 3 4.345 3c2.482 0 4.965-3 4.965-3s2.483 3 4.345 3"/></svg>
+          <span>STORM DEMO</span>
+        </button>
+        <button class="tool-btn demo-btn" title="1953 Watersnoodramp - FULLSCREEN 3D Experience" id="btn-1953-flood" style="background: linear-gradient(135deg, #0c4a6e, #1e3a5f, #0c4a6e); color: white; padding: 8px 20px; border-radius: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px; border: 2px solid #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.4); animation: pulse-1953 2s infinite;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M9 2v6H2M22 9h-6V2M15 22v-6h7M2 15h6v7"/></svg>
+          <span>1953 FLOOD 3D</span>
+        </button>
+        <button class="tool-btn demo-btn" title="WHAT-IF ENGINE - 3D Scenario Simulator with Google Earth" id="btn-whatif-engine" style="background: linear-gradient(135deg, #059669, #10b981, #34d399); color: white; padding: 8px 20px; border-radius: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px; border: 2px solid #a7f3d0; box-shadow: 0 0 25px rgba(16,185,129,0.5); animation: pulse-whatif 2.5s infinite;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          <span>WHAT-IF 3D</span>
+        </button>
+        <button class="tool-btn" title="Start Interactive Demo - Learn all features" id="btn-start-demo" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); color: white; padding: 8px 20px; border-radius: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px; border: 2px solid rgba(255,255,255,0.3); box-shadow: 0 0 20px rgba(139,92,246,0.5);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16" fill="currentColor"/></svg>
+          <span>DEMO</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main id="workspace">
+      <!-- Left Panel: Layers / Browser / World Model -->
+      <aside id="panel-left">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-panel="layers">Layers</button>
+          <button class="panel-tab" data-panel="browser">Browser</button>
+          <button class="panel-tab" data-panel="nlwm">World Model</button>
+        </div>
+        
+        <!-- Layers Panel -->
+        <div class="panel-content" id="panel-layers">
+          <div class="panel-toolbar">
+            <button class="panel-btn" title="Add Layer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button class="panel-btn" title="Remove Layer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button class="panel-btn" title="Layer Properties">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <span class="panel-spacer"></span>
+            <button class="panel-btn" title="Collapse All">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18,15 12,9 6,15"/></svg>
+            </button>
+          </div>
+          <div class="layer-tree">
+            <div class="layer-group expanded">
+              <div class="layer-group-header">
+                <span class="expand-icon">▼</span>
+                <input type="checkbox" checked>
+                <span class="group-name">Model Layers</span>
+              </div>
+              <div class="layer-group-content">
+                <div class="layer-item">
+                  <input type="checkbox" checked>
+                  <span class="layer-icon" style="background: #3b82f6;"></span>
+                  <span class="layer-name">Channels</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox" checked>
+                  <span class="layer-icon" style="background: #22c55e;"></span>
+                  <span class="layer-name">Culverts</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox" checked>
+                  <span class="layer-icon" style="background: #f59e0b;"></span>
+                  <span class="layer-name">Weirs</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox" checked>
+                  <span class="layer-icon" style="background: #ef4444;"></span>
+                  <span class="layer-name">Pumps</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox">
+                  <span class="layer-icon" style="background: #8b5cf6;"></span>
+                  <span class="layer-name">Manholes</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer-group expanded">
+              <div class="layer-group-header">
+                <span class="expand-icon">▼</span>
+                <input type="checkbox" checked>
+                <span class="group-name">Results</span>
+              </div>
+              <div class="layer-group-content">
+                <div class="layer-item">
+                  <input type="checkbox" checked>
+                  <span class="layer-icon gradient" style="background: linear-gradient(to right, #eff6ff, #1d4ed8);"></span>
+                  <span class="layer-name">Water Depth</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox">
+                  <span class="layer-icon gradient" style="background: linear-gradient(to right, #fef9c3, #dc2626);"></span>
+                  <span class="layer-name">Flow Velocity</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox">
+                  <span class="layer-icon gradient" style="background: linear-gradient(to right, #d1fae5, #065f46);"></span>
+                  <span class="layer-name">Water Level</span>
+                </div>
+              </div>
+            </div>
+            <div class="layer-group">
+              <div class="layer-group-header">
+                <span class="expand-icon">▶</span>
+                <input type="checkbox" checked>
+                <span class="group-name">Base Layers</span>
+              </div>
+              <div class="layer-group-content" style="display:none;">
+                <div class="layer-item">
+                  <input type="checkbox" checked>
+                  <span class="layer-icon" style="background: #e5e7eb;"></span>
+                  <span class="layer-name">OpenStreetMap</span>
+                </div>
+                <div class="layer-item">
+                  <input type="checkbox">
+                  <span class="layer-icon" style="background: #1f2937;"></span>
+                  <span class="layer-name">Satellite</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Browser Panel -->
+        <div class="panel-content hidden" id="panel-browser">
+          <div class="browser-toolbar" style="display:flex;gap:4px;padding:8px;border-bottom:1px solid #e5e7eb;">
+            <button class="panel-btn" id="browser-refresh" title="Refresh">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+            <button class="panel-btn" id="browser-home" title="Home">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </button>
+            <span style="flex:1"></span>
+            <input type="text" id="browser-path" style="flex:2;padding:4px 8px;border:1px solid #d1d5db;border-radius:4px;font-size:11px;" value="/project" readonly>
+          </div>
+          <div class="browser-tree" id="browser-tree" style="padding:8px;">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+        
+        <!-- NLWM World Model Panel -->
+        <div class="panel-content hidden" id="panel-nlwm">
+          <div class="nlwm-header">
+            <h3>Netherlands Climate World Model</h3>
+            <span class="nlwm-version">v0.1.0</span>
+          </div>
+          
+          <!-- Scenario Selection -->
+          <div class="nlwm-section">
+            <div class="nlwm-section-header">KNMI'23 Climate Scenario</div>
+            <select id="nlwm-scenario" class="nlwm-select">
+              <option value="GL">GL - Low warming (1.0°C by 2050)</option>
+              <option value="GH" selected>GH - High warming dry (2.0°C by 2050)</option>
+              <option value="WL">WL - High warming wet (2.0°C by 2050)</option>
+              <option value="WH">WH - Very high warming (2.3°C by 2050)</option>
+            </select>
+          </div>
+          
+          <!-- Time Settings -->
+          <div class="nlwm-section">
+            <div class="nlwm-section-header">Simulation Period</div>
+            <div class="nlwm-time-controls">
+              <div class="nlwm-time-input">
+                <label>Start Year</label>
+                <input type="number" id="nlwm-start-year" value="2024" min="2020" max="2100">
+              </div>
+              <div class="nlwm-time-input">
+                <label>End Year</label>
+                <input type="number" id="nlwm-end-year" value="2050" min="2025" max="2150">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Module Toggles -->
+          <div class="nlwm-section">
+            <div class="nlwm-section-header">System Modules</div>
+            <div class="nlwm-modules-grid">
+              <div class="nlwm-module-toggle active" data-module="climate">
+                <span class="nlwm-module-icon">C</span>
+                <span class="nlwm-module-name">Climate</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="water">
+                <span class="nlwm-module-icon">W</span>
+                <span class="nlwm-module-name">Water</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="land">
+                <span class="nlwm-module-icon">L</span>
+                <span class="nlwm-module-name">Land</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="energy">
+                <span class="nlwm-module-icon">E</span>
+                <span class="nlwm-module-name">Energy</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="transport">
+                <span class="nlwm-module-icon">T</span>
+                <span class="nlwm-module-name">Transport</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="buildings">
+                <span class="nlwm-module-icon">B</span>
+                <span class="nlwm-module-name">Buildings</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="agriculture">
+                <span class="nlwm-module-icon">A</span>
+                <span class="nlwm-module-name">Agriculture</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="industry">
+                <span class="nlwm-module-icon">I</span>
+                <span class="nlwm-module-name">Industry</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="health">
+                <span class="nlwm-module-icon">H</span>
+                <span class="nlwm-module-name">Health</span>
+              </div>
+              <div class="nlwm-module-toggle active" data-module="governance">
+                <span class="nlwm-module-icon">G</span>
+                <span class="nlwm-module-name">Governance</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Run Controls -->
+          <div class="nlwm-section">
+            <div class="nlwm-run-controls">
+              <button id="nlwm-run-btn" class="nlwm-btn nlwm-btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+                Run Simulation
+              </button>
+              <button id="nlwm-compare-btn" class="nlwm-btn nlwm-btn-secondary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Compare All
+              </button>
+            </div>
+          </div>
+          
+          <!-- Progress Bar -->
+          <div class="nlwm-section nlwm-progress-section" style="display: none;">
+            <div class="nlwm-progress-label">Running simulation...</div>
+            <div class="nlwm-progress-bar">
+              <div class="nlwm-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="nlwm-progress-text">Year 2024</div>
+          </div>
+          
+          <!-- Results Summary (hidden until simulation runs) -->
+          <div class="nlwm-results" id="nlwm-results" style="display: none;">
+            <div class="nlwm-section-header">Simulation Results</div>
+            <div id="nlwm-results-content"></div>
+          </div>
+        </div>
+        
+        <!-- Model Status Panel -->
+        <div class="panel-section-header">
+          <span>Hydrological Models</span>
+        </div>
+        <div class="model-status">
+          <!-- Populated by JavaScript -->
+        </div>
+        
+        <!-- Scenario Panel -->
+        <div class="panel-section-header">
+          <span>Active Scenario</span>
+        </div>
+        <div class="scenario-panel" style="display: none;">
+          <!-- Populated by JavaScript when scenario is selected -->
+        </div>
+        <div class="no-scenario-message" style="padding: 10px; color: #6b7280; font-size: 11px;">
+          Click a breach marker on the map to load a flood scenario
+        </div>
+        
+        <!-- Layer List -->
+        <div class="panel-section-header">
+          <span>Layers</span>
+          <button class="panel-btn" title="Add Layer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="layer-list">
+          <!-- Populated by JavaScript -->
+        </div>
+        
+        <!-- Modules Section -->
+        <div class="panel-section-header">
+          <span>Schematisation</span>
+          <button class="panel-btn" title="Add Object">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="module-list">
+          <div class="module-category">
+            <div class="module-category-header">
+              <span class="expand-icon">▼</span>
+              <span>Ribasim Network</span>
+            </div>
+            <div class="module-category-content">
+              <div class="module-item" draggable="true">
+                <span class="module-icon">●</span>
+                <span>Network Node</span>
+                <span class="module-count">15</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">━</span>
+                <span>River Link</span>
+                <span class="module-count">12</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">▭</span>
+                <span>Weir</span>
+                <span class="module-count">8</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">⬡</span>
+                <span>Orifice</span>
+                <span class="module-count">3</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">⊕</span>
+                <span>Pump</span>
+                <span class="module-count">6</span>
+              </div>
+            </div>
+          </div>
+          <div class="module-category">
+            <div class="module-category-header">
+              <span class="expand-icon">▼</span>
+              <span>1D-2D Objects</span>
+            </div>
+            <div class="module-category-content">
+              <div class="module-item" draggable="true">
+                <span class="module-icon">●</span>
+                <span>Connection Node</span>
+                <span class="module-count">45</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">◉</span>
+                <span>Manhole</span>
+                <span class="module-count">18</span>
+              </div>
+            </div>
+          </div>
+          <div class="module-category">
+            <div class="module-category-header">
+              <span class="expand-icon">▼</span>
+              <span>2D Objects</span>
+            </div>
+            <div class="module-category-content">
+              <div class="module-item" draggable="true">
+                <span class="module-icon">▢</span>
+                <span>2D Boundary</span>
+                <span class="module-count">4</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">◫</span>
+                <span>Obstacle</span>
+                <span class="module-count">7</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">▦</span>
+                <span>Grid Refinement</span>
+                <span class="module-count">2</span>
+              </div>
+            </div>
+          </div>
+          <div class="module-category">
+            <div class="module-category-header">
+              <span class="expand-icon">▶</span>
+              <span>Boundary Conditions</span>
+            </div>
+            <div class="module-category-content" style="display:none;">
+              <div class="module-item" draggable="true">
+                <span class="module-icon">↓</span>
+                <span>1D Boundary</span>
+                <span class="module-count">2</span>
+              </div>
+              <div class="module-item" draggable="true">
+                <span class="module-icon">⤓</span>
+                <span>Lateral</span>
+                <span class="module-count">5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Map Canvas -->
+      <section id="map-canvas">
+        <div id="map"></div>
+        
+        <!-- 3D Viewer Container (hidden by default, goes fullscreen on click) -->
+        <div id="viewer-3d" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999; background: #0a0f19;"></div>
+        
+        <!-- Map Toolbar (floating) -->
+        <div id="map-toolbar">
+          <button class="map-btn" title="Zoom to Netherlands" id="btn-nl">NL</button>
+          <div class="map-toolbar-divider"></div>
+          <button class="map-btn active" title="Base Map">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          </button>
+          <button class="map-btn" title="Satellite">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </button>
+        </div>
+        
+        <!-- Scale Bar -->
+        <div id="scale-bar">
+          <div class="scale-line"></div>
+          <span>1 km</span>
+        </div>
+        
+        <!-- Coordinates Display -->
+        <div id="coords-display">
+          <span id="coords">52.0907° N, 5.1214° E</span>
+          <span class="coord-divider">|</span>
+          <span id="crs">EPSG:4326</span>
+        </div>
+        
+        <!-- Timeline scrubber -->
+        <div id="timeline">
+          <div class="timeline-controls">
+            <button class="timeline-btn" id="timeline-start" title="Jump to Start">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="4" height="14"/><polygon points="20,5 9,12 20,19"/></svg>
+            </button>
+            <button class="timeline-btn" id="timeline-prev" title="Previous Step">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="19,5 8,12 19,19"/></svg>
+            </button>
+            <button class="timeline-btn" id="timeline-play" title="Play">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+            </button>
+            <button class="timeline-btn" id="timeline-next" title="Next Step">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,5 16,12 5,19"/></svg>
+            </button>
+            <button class="timeline-btn" id="timeline-end" title="Jump to End">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="17" y="5" width="4" height="14"/><polygon points="4,5 15,12 4,19"/></svg>
+            </button>
+          </div>
+          <div class="timeline-track">
+            <input type="range" id="timeline-slider" min="0" max="100" value="0">
+            <div class="timeline-markers">
+              <span>T=0h</span>
+              <span>T=6h</span>
+              <span>T=12h</span>
+              <span>T=18h</span>
+              <span>T=24h</span>
+            </div>
+          </div>
+          <div class="timeline-info">
+            <span class="timeline-current">T = 0h 00m</span>
+            <span class="timeline-total">/ 24h 00m</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Properties / Results -->
+      <aside id="panel-right">
+        <div class="panel-tabs">
+          <button class="panel-tab active" data-panel="properties">Properties</button>
+          <button class="panel-tab" data-panel="results">Results</button>
+          <button class="panel-tab" data-panel="log">Log</button>
+        </div>
+        
+        <!-- Properties Panel -->
+        <div class="panel-content" id="panel-properties">
+          <div class="properties-header">
+            <span class="properties-title">Channel #12</span>
+            <span class="properties-type">v2_channel</span>
+          </div>
+          <div class="properties-form">
+            <div class="form-group">
+              <label>ID</label>
+              <input type="text" value="12" readonly>
+            </div>
+            <div class="form-group">
+              <label>Code</label>
+              <input type="text" value="CH-012">
+            </div>
+            <div class="form-group">
+              <label>Display Name</label>
+              <input type="text" value="Main Channel North">
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-group">
+              <label>Calculation Type</label>
+              <select>
+                <option>Connected</option>
+                <option selected>Embedded</option>
+                <option>Isolated</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Distance Calculation Type</label>
+              <select>
+                <option selected>Double connected</option>
+                <option>Single connected</option>
+              </select>
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-group">
+              <label>Connection Node Start</label>
+              <input type="number" value="45">
+            </div>
+            <div class="form-group">
+              <label>Connection Node End</label>
+              <input type="number" value="46">
+            </div>
+            <div class="form-divider"></div>
+            <div class="form-section-header">Cross Section</div>
+            <div class="form-group">
+              <label>Shape</label>
+              <select>
+                <option>Closed rectangle</option>
+                <option selected>Open rectangle</option>
+                <option>Circle</option>
+                <option>Egg</option>
+                <option>Tabulated rectangle</option>
+                <option>Tabulated trapezium</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Width [m]</label>
+              <input type="number" value="5.0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>Height [m]</label>
+              <input type="number" value="2.5" step="0.1">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Results Panel -->
+        <div class="panel-content hidden" id="panel-results">
+          <div class="results-header">
+            <span>Time Series</span>
+            <button class="panel-btn" title="Export">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+          </div>
+          <div class="results-chart" id="chart-container">
+            <div class="chart-placeholder">
+              <svg width="100%" height="120" viewBox="0 0 300 120">
+                <path d="M 0 100 Q 50 90 75 80 T 150 60 T 225 40 T 300 30" fill="none" stroke="#3b82f6" stroke-width="2"/>
+                <path d="M 0 100 Q 50 90 75 80 T 150 60 T 225 40 T 300 30 L 300 120 L 0 120 Z" fill="url(#chartGradient)" opacity="0.3"/>
+                <defs>
+                  <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3b82f6"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="chart-labels">
+                <span>Water Level at Node #45</span>
+              </div>
+            </div>
+          </div>
+          <div class="results-stats">
+            <div class="stat-item">
+              <span class="stat-label">Current</span>
+              <span class="stat-value">1.24 m</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Maximum</span>
+              <span class="stat-value">2.18 m</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Minimum</span>
+              <span class="stat-value">0.45 m</span>
+            </div>
+          </div>
+          <div class="results-list">
+            <div class="results-list-header">
+              <span>Variables</span>
+            </div>
+            <div class="results-list-item selected">
+              <input type="checkbox" checked>
+              <span class="var-color" style="background: #3b82f6;"></span>
+              <span>Water Level</span>
+            </div>
+            <div class="results-list-item">
+              <input type="checkbox">
+              <span class="var-color" style="background: #22c55e;"></span>
+              <span>Discharge</span>
+            </div>
+            <div class="results-list-item">
+              <input type="checkbox">
+              <span class="var-color" style="background: #f59e0b;"></span>
+              <span>Velocity</span>
+            </div>
+            <div class="results-list-item">
+              <input type="checkbox">
+              <span class="var-color" style="background: #ef4444;"></span>
+              <span>Volume</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Log Panel -->
+        <div class="panel-content hidden" id="panel-log">
+          <div class="log-entries">
+            <div class="log-entry info">
+              <span class="log-time">10:24:32</span>
+              <span class="log-msg">Project loaded successfully</span>
+            </div>
+            <div class="log-entry info">
+              <span class="log-time">10:24:33</span>
+              <span class="log-msg">Loaded 24 channels</span>
+            </div>
+            <div class="log-entry info">
+              <span class="log-time">10:24:33</span>
+              <span class="log-msg">Loaded 12 culverts</span>
+            </div>
+            <div class="log-entry warning">
+              <span class="log-time">10:24:34</span>
+              <span class="log-msg">Channel #8: Missing cross-section definition</span>
+            </div>
+            <div class="log-entry info">
+              <span class="log-time">10:24:35</span>
+              <span class="log-msg">Map view initialized</span>
+            </div>
+            <div class="log-entry success">
+              <span class="log-time">10:24:36</span>
+              <span class="log-msg">Ready</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Validation Section -->
+        <div class="panel-section-header">
+          <span>Validation</span>
+          <button class="panel-btn" title="Run Validation">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20,6 9,17 4,12"/></svg>
+          </button>
+        </div>
+        <div class="validation-summary">
+          <div class="validation-item errors">
+            <span class="validation-count">2</span>
+            <span class="validation-label">Errors</span>
+          </div>
+          <div class="validation-item warnings">
+            <span class="validation-count">5</span>
+            <span class="validation-label">Warnings</span>
+          </div>
+          <div class="validation-item info">
+            <span class="validation-count">12</span>
+            <span class="validation-label">Info</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Status Bar -->
+    <footer id="statusbar">
+      <div class="status-left">
+        <span class="status-item">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="#22c55e"><circle cx="12" cy="12" r="10"/></svg>
+          Ready
+        </span>
+        <span class="status-divider">|</span>
+        <span class="status-item">Features: 124</span>
+      </div>
+      <div class="status-center">
+        <span class="status-item">Scenario: baseline_1991_2020</span>
+        <span class="status-divider">|</span>
+        <span class="status-item">Schematisation: nl_world_model_v1</span>
+      </div>
+      <div class="status-right">
+        <span class="status-item">Scale 1:50,000</span>
+        <span class="status-divider">|</span>
+        <span class="status-item">EPSG:28992</span>
+        <span class="status-divider">|</span>
+        <span class="status-item">v0.1.0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="scripts/app.js"></script>
+  <script src="scripts/demo.js"></script>
+</body>
+</html>

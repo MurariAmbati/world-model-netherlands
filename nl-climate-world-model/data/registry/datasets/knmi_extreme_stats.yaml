@@ -1,0 +1,48 @@
+# KNMI Historical Extreme Event Statistics
+name: knmi_extreme_stats
+description: KNMI historical extreme weather event statistics derived from observations and ERA5
+version: "2024.1"
+
+source:
+  provider: KNMI
+  url: https://www.knmi.nl/nederland-nu/klimatologie/lijsten
+  data_platform: https://dataplatform.knmi.nl/
+  doi: null
+
+license:
+  id: knmi_open
+  attribution: "KNMI"
+
+spatial:
+  coverage: Netherlands
+  resolution: station/national
+
+temporal:
+  coverage: [1906, 2024]
+  resolution: event-based
+
+variables:
+  heat_waves:
+    description: Historical heat wave occurrences
+    units: events/year
+  cold_waves:
+    description: Cold wave occurrences
+    units: events/year
+  extreme_precipitation_days:
+    description: Days with >50mm precipitation
+    units: days/year
+  tropical_days:
+    description: Days with Tmax > 30°C
+    units: days/year
+  frost_days:
+    description: Days with Tmin < 0°C
+    units: days/year
+  storm_events:
+    description: Severe storm occurrences
+    units: events/year
+
+tags:
+  - climate
+  - extremes
+  - historical
+  - KNMI

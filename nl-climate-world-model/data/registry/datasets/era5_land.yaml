@@ -1,0 +1,67 @@
+# ERA5-Land Reanalysis
+# Higher resolution land surface reanalysis
+
+name: era5_land
+description: ERA5-Land hourly reanalysis at 9km resolution for land surface variables
+version: "2024.1"
+
+source:
+  provider: Copernicus Climate Data Store (CDS)
+  url: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land
+  doi: "10.24381/cds.e2161bac"
+
+license:
+  id: copernicus_cds
+  url: https://cds.climate.copernicus.eu/api/v2/terms/static/licence-to-use-copernicus-products.pdf
+  attribution: "Copernicus Climate Change Service (C3S)"
+
+spatial:
+  coverage: global
+  crs: EPSG:4326
+  resolution: 0.1deg (~9km)
+  nl_bounds: [3.0, 50.5, 7.5, 54.0]
+
+temporal:
+  coverage: [1950, 2025]
+  resolution: hourly
+  reference_period: "1991-2020"
+
+variables:
+  t2m:
+    long_name: 2m temperature
+    units: K
+  stl1:
+    long_name: Soil temperature level 1
+    units: K
+  swvl1:
+    long_name: Soil water volume level 1
+    units: m3/m3
+  e:
+    long_name: Evaporation
+    units: m
+  tp:
+    long_name: Total precipitation
+    units: m
+  sro:
+    long_name: Surface runoff
+    units: m
+  ssro:
+    long_name: Sub-surface runoff
+    units: m
+
+processing:
+  download:
+    method: cdsapi
+    format: netcdf
+    authentication: cds_api_key
+  transform:
+    - clip_to_netherlands
+    - convert_units
+    - calculate_daily_stats
+
+tags:
+  - climate
+  - reanalysis
+  - land-surface
+  - ERA5
+  - Copernicus

@@ -1,0 +1,129 @@
+# Emissieregistratie - Dutch Emissions Registry
+# National pollutant release and transfer register
+
+name: emissieregistratie
+description: Dutch national emissions inventory for greenhouse gases and air pollutants
+version: "2024.1"
+
+source:
+  provider: RIVM / Emissieregistratie
+  url: https://www.emissieregistratie.nl/
+  api: https://data.emissieregistratie.nl/
+  documentation: https://www.emissieregistratie.nl/erpubliek/bumper.en.aspx
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "RIVM, Emissieregistratie"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 1km grid / municipality
+  bounds: [10000, 300000, 280000, 625000]
+
+temporal:
+  coverage: [1990, 2023]
+  resolution: yearly
+  reference_period: "1990 base year"
+
+sectors:
+  - code: A
+    name: Energy sector
+  - code: B
+    name: Industry
+  - code: C
+    name: Consumer products
+  - code: E
+    name: Transport
+  - code: F
+    name: Agriculture
+  - code: G
+    name: Nature
+  - code: H
+    name: Waste
+
+variables:
+  co2:
+    long_name: Carbon dioxide emissions
+    standard_name: co2_emission
+    units: kt CO2
+    description: CO2 emissions
+
+  ch4:
+    long_name: Methane emissions
+    standard_name: ch4_emission
+    units: kt CH4
+    description: CH4 emissions
+
+  n2o:
+    long_name: Nitrous oxide emissions
+    standard_name: n2o_emission
+    units: kt N2O
+    description: N2O emissions
+
+  co2eq:
+    long_name: Total GHG emissions
+    standard_name: ghg_emission
+    units: kt CO2eq
+    description: Total greenhouse gas emissions (CO2 equivalent)
+
+  nox:
+    long_name: Nitrogen oxides emissions
+    standard_name: nox_emission
+    units: kt NOx
+    description: NOx emissions
+
+  so2:
+    long_name: Sulfur dioxide emissions
+    standard_name: so2_emission
+    units: kt SO2
+    description: SO2 emissions
+
+  pm10:
+    long_name: Particulate matter PM10
+    standard_name: pm10_emission
+    units: kt
+    description: PM10 emissions
+
+  pm25:
+    long_name: Particulate matter PM2.5
+    standard_name: pm25_emission
+    units: kt
+    description: PM2.5 emissions
+
+  nh3:
+    long_name: Ammonia emissions
+    standard_name: nh3_emission
+    units: kt NH3
+    description: NH3 emissions (mainly agriculture)
+
+  nmvoc:
+    long_name: Non-methane VOC emissions
+    standard_name: nmvoc_emission
+    units: kt
+    description: Non-methane volatile organic compounds
+
+processing:
+  download:
+    method: api
+    format: json
+    authentication: none
+  
+  transform:
+    - aggregate_by_sector
+    - calculate_trends
+    - grid_to_municipality
+
+quality:
+  completeness: 0.98
+  accuracy: reported
+  update_frequency: yearly
+  last_updated: "2024-04-01"
+
+tags:
+  - emissions
+  - greenhouse-gas
+  - air-pollution
+  - inventory
+  - climate

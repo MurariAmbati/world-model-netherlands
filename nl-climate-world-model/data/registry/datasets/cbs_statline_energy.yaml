@@ -1,0 +1,92 @@
+# CBS StatLine Energy Statistics
+
+id: cbs_statline_energy
+title: "CBS StatLine - Energy Statistics"
+description: |
+  Energy production, consumption, and supply statistics from Statistics
+  Netherlands (CBS). Includes energy balance, electricity, natural gas,
+  and renewable energy data.
+
+provider:
+  name: "Centraal Bureau voor de Statistiek (CBS)"
+  url: "https://www.cbs.nl/"
+
+source_url: "https://opendata.cbs.nl/statline/"
+
+license_id: "cc_by_4.0"
+
+access:
+  type: "api"
+  auth: null
+  endpoint: "https://opendata.cbs.nl/ODataApi/odata/"
+  requires_account: false
+  documentation: "https://www.cbs.nl/nl-nl/onze-diensten/open-data"
+
+citation:
+  text: |
+    CBS (2024). StatLine - Energy Statistics.
+    Statistics Netherlands. https://opendata.cbs.nl/
+
+tables:
+  - id: "83140NED"
+    name: "Energy balance sheet; supply, transformation and consumption"
+    
+  - id: "84575NED"
+    name: "Renewable energy; final consumption"
+    
+  - id: "80030ned"
+    name: "Electricity balance sheet"
+    
+  - id: "00372"
+    name: "Natural gas balance sheet"
+
+spatial:
+  crs: null
+  type: "administrative"
+  levels:
+    - national
+    - province
+
+temporal:
+  start: "1946-01-01"
+  end: "present"
+  timestep: "annual"
+  recent_monthly: true
+
+variables:
+  - id: "energy_supply_total_pj"
+    description: "Total primary energy supply"
+    units: "PJ"
+    
+  - id: "electricity_consumption_twh"
+    description: "Final electricity consumption"
+    units: "TWh"
+    
+  - id: "renewable_share"
+    description: "Share of renewable energy in final consumption"
+    units: "1"
+    
+  - id: "natural_gas_consumption_bcm"
+    description: "Natural gas consumption"
+    units: "bcm"
+
+processing:
+  raw_assets:
+    - kind: "json"
+      path_pattern: "data/raw/cbs/energy/{table_id}_{year}.json"
+      
+  processed_assets:
+    - kind: "parquet"
+      path: "data/processed/socioeconomic/cbs_energy_balance.parquet"
+
+quality:
+  checks:
+    - name: "temporal_completeness"
+      description: "No gaps in annual time series"
+    - name: "balance_check"
+      description: "Energy balance closes"
+
+notes:
+  - "Some series start later than 1946"
+  - "Renewable energy detailed breakdown available from ~2000"
+  - "Monthly data available for recent years only"

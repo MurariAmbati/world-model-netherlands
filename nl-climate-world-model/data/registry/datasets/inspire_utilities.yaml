@@ -1,0 +1,37 @@
+# INSPIRE Sewer & Water Infrastructure
+name: inspire_utilities
+description: INSPIRE utility networks including sewer and water infrastructure
+version: "2024.1"
+
+source:
+  provider: PDOK / Water Authorities
+  url: https://www.pdok.nl/
+  inspire: https://inspire-geoportal.ec.europa.eu/
+  doi: null
+
+license:
+  id: varies
+  attribution: "Water Authorities"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: network
+
+temporal:
+  coverage: current
+  resolution: static
+
+networks:
+  sewer:
+    description: Sewer network
+  water_supply:
+    description: Drinking water network
+  district_heating:
+    description: District heating network
+
+tags:
+  - utilities
+  - infrastructure
+  - INSPIRE
+  - sewer

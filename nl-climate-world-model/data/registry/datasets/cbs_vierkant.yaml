@@ -1,0 +1,61 @@
+# CBS Vierkantstatistieken (Grid Statistics)
+name: cbs_vierkant
+description: CBS 100m and 500m grid statistics for population and socioeconomic data
+version: "2024.1"
+
+source:
+  provider: CBS
+  url: https://www.cbs.nl/nl-nl/dossier/nederland-regionaal/geografische-data/kaart-van-100-meter-bij-100-meter-met-statistieken
+  pdok: https://service.pdok.nl/cbs/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 100m / 500m grid
+
+temporal:
+  coverage: [2014, 2023]
+  resolution: yearly
+
+variables:
+  population:
+    description: Number of inhabitants
+    units: persons
+  households:
+    description: Number of households
+    units: count
+  avg_income:
+    description: Average income
+    units: EUR/year
+  housing_value:
+    description: Average housing value (WOZ)
+    units: EUR
+  population_density:
+    description: Population density
+    units: persons/km2
+  age_0_14:
+    description: Population aged 0-14
+    units: persons
+  age_15_24:
+    description: Population aged 15-24
+    units: persons
+  age_25_44:
+    description: Population aged 25-44
+    units: persons
+  age_45_64:
+    description: Population aged 45-64
+    units: persons
+  age_65_plus:
+    description: Population aged 65+
+    units: persons
+
+tags:
+  - population
+  - grid
+  - CBS
+  - socioeconomic

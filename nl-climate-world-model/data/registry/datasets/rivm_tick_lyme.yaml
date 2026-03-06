@@ -1,0 +1,53 @@
+# RIVM Tick and Lyme Disease Data
+name: rivm_tick_lyme
+description: RIVM tick bites and Lyme disease surveillance data
+version: "2023"
+
+source:
+  provider: RIVM
+  url: https://www.rivm.nl/tekenbeten-en-lyme
+  tekenradar: https://www.tekenradar.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "RIVM"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: municipality/region
+
+temporal:
+  coverage: [2012, 2023]
+  resolution: yearly/monthly
+
+variables:
+  tick_bites_reported:
+    description: Reported tick bites (Tekenradar)
+    units: count
+  lyme_incidence:
+    description: Lyme disease incidence
+    units: per 100,000
+  erythema_migrans:
+    description: Erythema migrans GP consultations
+    units: count
+  neuroborreliosis:
+    description: Neuroborreliosis cases
+    units: count
+  tick_activity:
+    description: Tick activity index
+    units: index
+
+risk_factors:
+  - temperature_increase
+  - forest_cover
+  - deer_population
+  - outdoor_recreation
+
+tags:
+  - tick
+  - Lyme
+  - vector-borne
+  - RIVM
+  - health

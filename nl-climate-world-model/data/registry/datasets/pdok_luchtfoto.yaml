@@ -1,0 +1,37 @@
+# PDOK Luchtfoto (Aerial Imagery)
+name: pdok_luchtfoto
+description: Dutch national aerial imagery WMS service
+version: "2024"
+
+source:
+  provider: PDOK / Kadaster
+  url: https://www.pdok.nl/introductie/-/article/luchtfoto-pdok
+  wms: https://service.pdok.nl/hwh/luchtfotorgb/wms/v1_0
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "PDOK, Kadaster"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 8cm - 25cm
+
+temporal:
+  coverage: [2016, 2024]
+  resolution: yearly
+
+products:
+  actueel_ortho25:
+    description: Most recent 25cm orthophoto
+  actueel_orthohr:
+    description: Most recent high-resolution orthophoto
+  historical:
+    description: Historical imagery by year
+
+tags:
+  - imagery
+  - aerial
+  - orthophoto
+  - PDOK

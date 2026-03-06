@@ -1,0 +1,71 @@
+# BRO GLD - Basisregistratie Ondergrond Grondwaterstandonderzoek
+
+id: bro_gld
+title: "Basisregistratie Ondergrond - Grondwaterstandonderzoek (GLD)"
+description: |
+  National groundwater level database from the Dutch Key Registry of the
+  Subsurface (BRO). Contains time series from monitoring wells.
+
+provider:
+  name: "TNO Geologische Dienst Nederland / BRO"
+  url: "https://www.broloket.nl/"
+
+source_url: "https://www.broloket.nl/ondergrondgegevens"
+
+license_id: "nl_open_data"
+
+access:
+  type: "api"
+  auth: null
+  endpoint: "https://publiek.broservices.nl/gm/gld/v1"
+  requires_account: false
+
+citation:
+  text: |
+    BRO (2024). Basisregistratie Ondergrond - Grondwaterstandonderzoek.
+    https://www.broloket.nl/
+
+spatial:
+  crs: "EPSG:28992"
+  type: "point_wells"
+  extent:
+    nl:
+      west: 0
+      east: 280000
+      south: 300000
+      north: 625000
+  well_count: ">40000"
+
+temporal:
+  start: "1900-01-01"
+  end: "present"
+  timestep: "variable"
+  typical_frequency: "14 days"
+
+variables:
+  - id: "groundwater_level"
+    description: "Groundwater level below surface"
+    units: "m"
+    reference: "NAP or surface"
+
+processing:
+  raw_assets:
+    - kind: "xml"
+      path_pattern: "data/raw/bro/gld/{well_id}.xml"
+      
+  processed_assets:
+    - kind: "parquet"
+      path: "data/processed/water/bro_groundwater_grid.parquet"
+      description: "Interpolated to 1km grid"
+
+quality:
+  checks:
+    - name: "well_metadata"
+      description: "Well depth and screen info available"
+    - name: "time_continuity"
+      description: "Flag gaps > 30 days"
+
+notes:
+  - "Well density varies significantly across regions"
+  - "Peat areas have more frequent monitoring"
+  - "Consider filtering by well type (phreatic vs. confined)"

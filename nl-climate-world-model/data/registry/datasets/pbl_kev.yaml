@@ -1,0 +1,51 @@
+# PBL KEV - Klimaat- en Energieverkenning
+name: pbl_kev
+description: PBL Climate and Energy Outlook projections and data
+version: "2024"
+
+source:
+  provider: PBL
+  url: https://www.pbl.nl/publicaties/klimaat-en-energieverkenning-2024
+  data: https://www.pbl.nl/klimaat-en-energieverkenning/data
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "PBL"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/sector
+
+temporal:
+  coverage: [1990, 2035]
+  resolution: yearly
+
+variables:
+  ghg_emissions:
+    description: GHG emissions by sector
+    units: Mt CO2eq
+  energy_consumption:
+    description: Energy consumption by sector
+    units: PJ
+  renewable_share:
+    description: Renewable energy share
+    units: percent
+  emission_reduction:
+    description: Emission reduction vs 1990
+    units: percent
+
+sectors:
+  - electricity
+  - industry
+  - built_environment
+  - mobility
+  - agriculture
+  - land_use
+
+tags:
+  - energy
+  - climate
+  - projections
+  - PBL
+  - KEV

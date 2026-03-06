@@ -1,0 +1,49 @@
+# Peat Subsidence Monitoring
+name: peat_subsidence_monitoring
+description: National peat subsidence monitoring datasets (Zegveld, peat meadows)
+version: "2024.1"
+
+source:
+  provider: Multiple (STOWA, Provinces, Research)
+  url: https://www.stowa.nl/
+  nobv: https://www.nobveenweiden.nl/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "STOWA, NOBV"
+
+spatial:
+  coverage: Dutch peat areas
+  crs: EPSG:28992
+  resolution: monitoring site
+
+temporal:
+  coverage: [2000, 2024]
+  resolution: continuous
+
+monitoring_sites:
+  - zegveld
+  - aldeboarn
+  - assendelft
+  - lange_weide
+
+variables:
+  surface_level:
+    description: Surface level measurement
+    units: m NAP
+  subsidence_rate:
+    description: Annual subsidence rate
+    units: mm/year
+  groundwater_level:
+    description: Groundwater level
+    units: m below surface
+  co2_emission:
+    description: CO2 emissions from peat
+    units: kg CO2/ha/year
+
+tags:
+  - peat
+  - subsidence
+  - monitoring
+  - emissions

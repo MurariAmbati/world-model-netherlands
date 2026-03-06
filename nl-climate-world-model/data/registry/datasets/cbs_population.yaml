@@ -1,0 +1,58 @@
+# CBS Population Statistics
+name: cbs_population
+description: CBS population and demographic statistics
+version: "2024"
+
+source:
+  provider: CBS
+  url: https://opendata.cbs.nl/statline/#/CBS/nl/dataset/03759NED
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: municipality/neighborhood
+
+temporal:
+  coverage: [1950, 2024]
+  resolution: yearly/monthly
+
+variables:
+  total_population:
+    description: Total population count
+    units: count
+  population_density:
+    description: Population per km2
+    units: persons/km2
+  births:
+    description: Annual births
+    units: count
+  deaths:
+    description: Annual deaths
+    units: count
+  migration:
+    description: Net migration
+    units: count
+  age_distribution:
+    description: Population by age group
+    units: count
+  household_size:
+    description: Average household size
+    units: persons
+
+age_groups:
+  - 0-14
+  - 15-24
+  - 25-44
+  - 45-64
+  - 65-79
+  - 80+
+
+tags:
+  - population
+  - demographics
+  - CBS

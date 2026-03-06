@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Netherlands Climate World Model (NLWM)"
+version: 0.1.0
+date-released: 2026-01-01
+url: "https://github.com/your-org/nl-climate-world-model"
+repository-code: "https://github.com/your-org/nl-climate-world-model"
+license: MIT
+abstract: >-
+  A modular, reproducible integrated assessment model for the Netherlands,
+  connecting climate change to water, land use, energy, transport, health,
+  and governance outcomes. Supports KNMI'23 scenarios and policy analysis.
+keywords:
+  - climate change
+  - netherlands
+  - integrated assessment
+  - water management
+  - public health
+  - energy transition
+  - policy analysis
+authors:
+  - family-names: "Team"
+    given-names: "Your"
+    email: "team@example.com"
+    affiliation: "Your Organization"
+references:
+  - type: article
+    authors:
+      - family-names: "Hersbach"
+        given-names: "Hans"
+    title: "The ERA5 global reanalysis"
+    journal: "Quarterly Journal of the Royal Meteorological Society"
+    year: 2020
+    doi: "10.1002/qj.3803"
+  - type: report
+    authors:
+      - family-names: "KNMI"
+    title: "KNMI'23 Climate Scenarios for the Netherlands"
+    year: 2023
+    url: "https://www.knmi.nl/klimaatscenarios"

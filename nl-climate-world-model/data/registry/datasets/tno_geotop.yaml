@@ -1,0 +1,48 @@
+# TNO GeoTOP Subsurface Model
+name: tno_geotop
+description: TNO GeoTOP 3D voxel model of the shallow Dutch subsurface
+version: "1.4"
+
+source:
+  provider: TNO Geological Survey of the Netherlands
+  url: https://www.dinoloket.nl/geotop
+  viewer: https://www.dinoloket.nl/ondergrondmodellen
+  doi: "10.17026/dans-x7g-sjtw"
+
+license:
+  id: cc-by-4.0
+  attribution: "TNO - Geologische Dienst Nederland"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: 100m x 100m x 0.5m
+
+temporal:
+  coverage: geological
+  resolution: static
+
+depth_range:
+  top: surface
+  bottom: -50m NAP
+
+variables:
+  lithostrat:
+    description: Lithostratigraphic unit
+    units: category
+  lithology:
+    description: Lithology class
+    units: category
+  kh:
+    description: Horizontal hydraulic conductivity
+    units: m/day
+  kv:
+    description: Vertical hydraulic conductivity
+    units: m/day
+
+tags:
+  - geology
+  - subsurface
+  - voxel
+  - TNO
+  - GeoTOP

@@ -1,0 +1,47 @@
+# INSPIRE Existing Land Use Netherlands
+name: inspire_land_use
+description: INSPIRE compliant existing land use dataset for Netherlands
+version: "2024.1"
+
+source:
+  provider: CBS / PDOK
+  url: https://www.pdok.nl/downloads/-/article/inspire-geharmoniseerde-datasets
+  inspire: https://inspire-geoportal.ec.europa.eu/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "CBS, PDOK"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: polygon
+
+temporal:
+  coverage: [2012, 2023]
+  resolution: 3-yearly
+
+variables:
+  hilucs_code:
+    description: HILUCS land use code
+    units: category
+  area:
+    description: Area of land use polygon
+    units: ha
+  begin_lifespan:
+    description: Start date of land use
+    units: date
+
+categories:
+  - primary_production
+  - secondary_production
+  - tertiary_production
+  - transport
+  - residential
+  - other
+
+tags:
+  - land-use
+  - INSPIRE
+  - CBS

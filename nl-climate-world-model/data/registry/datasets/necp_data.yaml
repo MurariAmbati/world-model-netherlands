@@ -1,0 +1,42 @@
+# NECP - National Energy and Climate Plan
+name: necp_data
+description: Dutch National Energy and Climate Plan data tables
+version: "2024"
+
+source:
+  provider: Ministry of EZK
+  url: https://www.rijksoverheid.nl/onderwerpen/klimaatverandering/klimaatbeleid
+  ec: https://energy.ec.europa.eu/topics/energy-strategy/national-energy-and-climate-plans-necps_en
+  doi: null
+
+license:
+  id: nl_open_data
+  attribution: "Ministry of Economic Affairs and Climate Policy"
+
+spatial:
+  coverage: Netherlands
+  resolution: national
+
+temporal:
+  coverage: [2020, 2030]
+  resolution: targets
+
+variables:
+  ghg_target_2030:
+    description: 2030 GHG reduction target
+    units: percent reduction vs 1990
+  renewable_target_2030:
+    description: 2030 renewable energy target
+    units: percent
+  efficiency_target:
+    description: Energy efficiency target
+    units: percent
+  offshore_wind_target:
+    description: Offshore wind capacity target
+    units: GW
+
+tags:
+  - policy
+  - targets
+  - NECP
+  - climate

@@ -1,0 +1,62 @@
+# Glastuinbouw Nederland Figures
+name: glastuinbouw
+description: Dutch greenhouse horticulture key figures
+version: "2023"
+
+source:
+  provider: Glastuinbouw Nederland
+  url: https://www.glastuinbouwnederland.nl/
+  doi: null
+
+license:
+  id: open_data
+  attribution: "Glastuinbouw Nederland"
+
+spatial:
+  coverage: Netherlands
+  resolution: national/cluster
+
+temporal:
+  coverage: [2000, 2023]
+  resolution: yearly
+
+variables:
+  greenhouse_area:
+    description: Total greenhouse area
+    units: hectares
+  energy_consumption:
+    description: Total energy consumption
+    units: PJ
+  gas_consumption:
+    description: Natural gas consumption
+    units: m3/m2
+  electricity_production:
+    description: Electricity from CHP
+    units: TWh
+  co2_emissions:
+    description: Total CO2 emissions
+    units: Mt
+  geothermal:
+    description: Geothermal heat share
+    units: percent
+
+clusters:
+  westland:
+    area_ha: 2500
+  aalsmeer:
+    area_ha: 800
+  noordoost_polder:
+    area_ha: 400
+
+crops:
+  - tomatoes
+  - cucumbers
+  - peppers
+  - flowers
+  - pot_plants
+
+tags:
+  - greenhouse
+  - horticulture
+  - energy
+  - glastuinbouw

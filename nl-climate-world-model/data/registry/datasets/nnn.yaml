@@ -1,0 +1,49 @@
+# Natuurnetwerk Nederland (NNN)
+name: nnn
+description: Dutch National Ecological Network (Natuurnetwerk Nederland)
+version: "2024.1"
+
+source:
+  provider: Provinces / BIJ12
+  url: https://www.bij12.nl/onderwerpen/natuur-en-landschap/natuurnetwerk-nederland/
+  pdok: https://service.pdok.nl/provincies/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Provinces of the Netherlands"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: polygon
+
+temporal:
+  coverage: [2013, 2024]
+  resolution: yearly
+
+variables:
+  nnn_area:
+    description: Nature Network area
+    units: ha
+  status:
+    description: Realization status
+    units: category
+  target_type:
+    description: Target nature type
+    units: category
+  acquisition_status:
+    description: Land acquisition status
+    units: category
+
+status_types:
+  - existing_nature
+  - to_be_developed
+  - connection_zone
+  - search_area
+
+tags:
+  - nature
+  - ecological-network
+  - NNN
+  - biodiversity

@@ -1,0 +1,60 @@
+# Klimaateffectatlas (Climate Impact Atlas)
+name: klimaateffectatlas
+description: Dutch Climate Impact Atlas with climate adaptation indicators
+version: "2024.1"
+
+source:
+  provider: Climate Adaptation Services / Deltares
+  url: https://www.klimaateffectatlas.nl/
+  api: https://www.klimaateffectatlas.nl/api/
+  doi: null
+
+license:
+  id: cc-by-4.0
+  attribution: "Climate Adaptation Services"
+
+spatial:
+  coverage: Netherlands
+  crs: EPSG:28992
+  resolution: varies (25m - 1km)
+
+temporal:
+  coverage: [current, 2050, 2085]
+  resolution: scenario-based
+
+themes:
+  heat:
+    - urban_heat_island
+    - heat_stress_days
+    - tropical_nights
+  drought:
+    - drought_risk
+    - vegetation_stress
+    - groundwater_drought
+  flooding:
+    - pluvial_flood_risk
+    - fluvial_flood_risk
+    - coastal_flood_risk
+  waterlogging:
+    - groundwater_flooding
+    - urban_waterlogging
+
+variables:
+  heat_stress:
+    description: Heat stress indicator
+    units: index
+  drought_risk:
+    description: Drought risk indicator
+    units: index
+  flood_depth:
+    description: Expected flood depth
+    units: m
+  waterlogging_risk:
+    description: Waterlogging risk
+    units: index
+
+tags:
+  - climate-adaptation
+  - impacts
+  - atlas
+  - risk
